@@ -1,4 +1,4 @@
-"""Integration tests for RepositoryPipeline using real local Git repositories."""
+"""Integration tests for RepositoryPipeline and GitPythonClient using real local Git repos."""
 
 from __future__ import annotations
 
@@ -8,14 +8,14 @@ import unittest
 
 from git import Repo
 
-from datasets import (
+from szz_agent.datasets import (
     BackToTheRootsEntry,
     OracleFixingDetail,
     OracleInducingCommit,
     VszzVerifiedOracleEntry,
 )
-from repository_pipeline import RepositoryPipeline, RepositoryPipelineError
-from workspace import CheckoutTarget, repo_clone_slug
+from szz_agent.domain import CheckoutTarget, RepositoryUrlNormalizer, repo_clone_slug
+from szz_agent.git import RepositoryPipeline, RepositoryPipelineError
 
 
 def _create_sample_git_repo(repo_dir: Path) -> dict[str, str]:
@@ -52,6 +52,15 @@ class RepoSlugTest(unittest.TestCase):
         self.assertEqual(
             repo_clone_slug("https://gitbox.apache.org/repos/asf/struts.git"),
             expected,
+        )
+
+    def test_custom_url_normalizer_supports_custom_aliases(self) -> None:
+        normalizer = RepositoryUrlNormalizer(
+            {"https://mirror.internal/org/app": "https://github.com/org/app"}
+        )
+        self.assertEqual(
+            normalizer.canonicalize("https://mirror.internal/org/app.git"),
+            "https://github.com/org/app",
         )
 
 
@@ -122,7 +131,7 @@ class RepositoryPipelineIntegrationTest(unittest.TestCase):
         self.assertTrue(ws.clone_path.name.endswith(".git"))
         with Repo(ws.clone_path) as bare_repo:
             self.assertTrue(bare_repo.bare)
-        with ws.open_repo() as wt_repo:
+        with Repo(ws.worktree_path) as wt_repo:
             self.assertEqual(wt_repo.head.commit.hexsha, self.commits["fix"])
         self.assertTrue(ws.worktree_path.is_dir())
         self.assertIn(
@@ -195,12 +204,10 @@ class RepositoryPipelineIntegrationTest(unittest.TestCase):
 
         self.assertEqual(result.succeeded, 6)
         self.assertEqual(result.failed, 0)
-        # Input ordering is preserved.
         self.assertEqual(
             [ws.entry.cve_id for ws in result.workspaces],
             [entry.cve_id for entry in entries],
         )
-        # Exactly one worker actually cloned the bare repo.
         self.assertEqual(sum(1 for ws in result.workspaces if ws.cloned_now), 1)
         self.assertEqual(len({ws.worktree_path for ws in result.workspaces}), 6)
 

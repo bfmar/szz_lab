@@ -1,27 +1,29 @@
-"""Unit and integration tests for SZZ dataset entry models and loaders."""
+"""Unit and integration tests for SZZ dataset models, enrichers, loaders, and registry."""
 
 from __future__ import annotations
 
 from pathlib import Path
 import unittest
 
-from datasets import (
+from szz_agent.datasets import (
     BackToTheRootsEntry,
     BackToTheRootsLoader,
     CommitDiffStats,
-    DatasetEntry,
-    DatasetLoader,
+    DEFAULT_DATASET_REGISTRY,
+    DatasetRegistry,
+    DatasetSpec,
     VszzVerifiedOracleEntry,
     VszzVerifiedOracleLoader,
 )
+from szz_agent.domain import DatasetEntry
+from szz_agent.ports import DatasetLoader
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
+DATASET_ROOT = REPO_ROOT / "dataset"
 BTR_DATASET_PATH = (
-    REPO_ROOT / "dataset" / "back_to_the_roots" / "tool_assisted_manual_dataset.json"
+    DATASET_ROOT / "back_to_the_roots" / "tool_assisted_manual_dataset.json"
 )
-VSZZ_ORACLE_PATH = (
-    REPO_ROOT / "dataset" / "vszz" / "v-szz-verified_oracle.json"
-)
+VSZZ_ORACLE_PATH = DATASET_ROOT / "vszz" / "v-szz-verified_oracle.json"
 
 
 class AbstractContractsTest(unittest.TestCase):
@@ -215,19 +217,45 @@ class VszzVerifiedOracleEntryTest(unittest.TestCase):
         self.assertEqual(multi_cwe.cwes, ("CWE-611", "CWE-918"))
 
 
-class PolymorphicProcessingTest(unittest.TestCase):
-    def test_unified_processing_across_both_datasets(self) -> None:
-        entries: list[DatasetEntry] = [
-            *BackToTheRootsLoader().load(BTR_DATASET_PATH),
-            *VszzVerifiedOracleLoader().load(VSZZ_ORACLE_PATH),
-        ]
+class DatasetRegistryAndPolymorphicTest(unittest.TestCase):
+    def test_unified_processing_via_default_registry(self) -> None:
+        self.assertEqual(
+            DEFAULT_DATASET_REGISTRY.names(),
+            ("back_to_the_roots", "vszz"),
+        )
+        entries = DEFAULT_DATASET_REGISTRY.load_entries(DATASET_ROOT)
         self.assertEqual(len(entries), 172)
         self.assertTrue(all(entry.repository_url is not None for entry in entries))
 
-        generic_records = [entry.to_generic_dict() for entry in entries]
-        self.assertEqual(len(generic_records), 172)
-        sources = {record["source_dataset"] for record in generic_records}
+        sources = {entry.to_generic_dict()["source_dataset"] for entry in entries}
         self.assertEqual(sources, {"back_to_the_roots", "vszz_verified_oracle"})
+
+    def test_registry_filtering_and_custom_registration(self) -> None:
+        filtered = DEFAULT_DATASET_REGISTRY.load_entries(
+            DATASET_ROOT,
+            dataset_choice="back_to_the_roots",
+            cve_filter={"cve-2017-2617"},
+        )
+        self.assertEqual(len(filtered), 1)
+        self.assertEqual(filtered[0].cve_id, "CVE-2017-2617")
+
+        limited = DEFAULT_DATASET_REGISTRY.load_entries(DATASET_ROOT, limit=5)
+        self.assertEqual(len(limited), 5)
+
+        custom_registry = DatasetRegistry()
+        custom_registry.register(
+            DatasetSpec(
+                name="custom_btr",
+                relative_path=Path("back_to_the_roots/tool_assisted_manual_dataset.json"),
+                loader_factory=BackToTheRootsLoader,
+            )
+        )
+        self.assertEqual(
+            len(custom_registry.load_entries(DATASET_ROOT, dataset_choice="custom_btr")),
+            100,
+        )
+        with self.assertRaises(KeyError):
+            custom_registry.get("nonexistent")
 
 
 if __name__ == "__main__":

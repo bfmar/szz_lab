@@ -1,4 +1,4 @@
-"""End-to-end CLI tests for `main.py`."""
+"""End-to-end Click CLI tests for `szz_agent.cli`."""
 
 from __future__ import annotations
 
@@ -9,13 +9,15 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from unittest.mock import patch
-
 from claude_agent_sdk import ResultMessage
 from git import Repo
 
-import main as cli_main
-from experiments import ClaudeCodeRunner
+from szz_agent.cli import main as cli_main
+from szz_agent.experiments import (
+    ClaudeCodeRunner,
+    ClaudeRunnerConfig,
+    RunnerRegistry,
+)
 
 
 def _init_local_repo(repo_dir: Path) -> tuple[str, str]:
@@ -36,7 +38,18 @@ def _init_local_repo(repo_dir: Path) -> tuple[str, str]:
 
 
 class MainCliTest(unittest.TestCase):
-    def test_cli_loads_dataset_clones_repo_and_prints_output(self) -> None:
+    def test_list_subcommands_expose_registered_datasets_and_prompts(self) -> None:
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            self.assertEqual(cli_main(["list-datasets"]), 0)
+            self.assertEqual(cli_main(["list-prompts"]), 0)
+
+        rendered = out.getvalue()
+        self.assertIn("back_to_the_roots", rendered)
+        self.assertIn("vszz", rendered)
+        self.assertIn("v1-hash-only", rendered)
+
+    def test_cli_loads_dataset_clones_repo_and_runs_experiment(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             origin_dir = root / "origin" / "demo"
@@ -68,10 +81,10 @@ class MainCliTest(unittest.TestCase):
 
             repo_root = root / "repository"
 
-            # 1) Human-readable text mode
+            # 1) Human-readable text mode (defaulting to `prepare` when flags precede subcommand)
             stdout = io.StringIO()
             with contextlib.redirect_stdout(stdout):
-                exit_code = cli_main.main(
+                exit_code = cli_main(
                     [
                         "--dataset",
                         "back_to_the_roots",
@@ -93,8 +106,9 @@ class MainCliTest(unittest.TestCase):
             # 2) JSON mode (reusing already-cloned repo and worktree)
             json_stdout = io.StringIO()
             with contextlib.redirect_stdout(json_stdout):
-                exit_code_json = cli_main.main(
+                exit_code_json = cli_main(
                     [
+                        "prepare",
                         "--dataset",
                         "back_to_the_roots",
                         "--dataset-root",
@@ -112,7 +126,7 @@ class MainCliTest(unittest.TestCase):
             self.assertFalse(payload["workspaces"][0]["cloned_now"])
             self.assertFalse(payload["workspaces"][0]["worktree_created_now"])
 
-            # 3) `run` subcommand with mocked Claude SDK stream
+            # 3) `run` subcommand injecting a custom RunnerRegistry (zero monkey-patching!)
             results_root = root / "results"
 
             async def fake_query(*, prompt: str, options: object):
@@ -130,16 +144,23 @@ class MainCliTest(unittest.TestCase):
                     },
                 )
 
-            run_stdout = io.StringIO()
-            with (
-                patch.object(
-                    cli_main,
-                    "ClaudeCodeRunner",
-                    side_effect=lambda cfg: ClaudeCodeRunner(cfg, query_fn=fake_query),
+            custom_runners = RunnerRegistry()
+            custom_runners.register(
+                "claude_code",
+                lambda **kw: ClaudeCodeRunner(
+                    ClaudeRunnerConfig(
+                        model=kw.get("model"),
+                        max_turns=kw["max_turns"],
+                        max_budget_usd=kw["max_budget_usd"],
+                        prompt_version=kw["prompt_version"],
+                    ),
+                    query_fn=fake_query,
                 ),
-                contextlib.redirect_stdout(run_stdout),
-            ):
-                exit_code_run = cli_main.main(
+            )
+
+            run_stdout = io.StringIO()
+            with contextlib.redirect_stdout(run_stdout):
+                exit_code_run = cli_main(
                     [
                         "run",
                         "--dataset",
@@ -153,7 +174,8 @@ class MainCliTest(unittest.TestCase):
                         "--run-id",
                         "cli_pilot",
                         "--json",
-                    ]
+                    ],
+                    runner_registry=custom_runners,
                 )
 
             self.assertEqual(exit_code_run, 0)

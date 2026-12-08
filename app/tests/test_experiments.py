@@ -1,4 +1,4 @@
-"""Unit and integration tests for experiments package and ClaudeCodeRunner."""
+"""Unit and integration tests for experiments, prompts, registries, store, and runners."""
 
 from __future__ import annotations
 
@@ -11,16 +11,22 @@ import unittest
 from claude_agent_sdk import AssistantMessage, ResultMessage, TextBlock, ToolUseBlock
 from git import Repo
 
-from datasets import BackToTheRootsEntry
-from experiments import (
+from szz_agent.datasets import BackToTheRootsEntry
+from szz_agent.domain import ExperimentPrediction, SzzStructuredOutput
+from szz_agent.experiments import (
     ClaudeCodeRunner,
     ClaudeRunnerConfig,
+    DEFAULT_PROMPT_REGISTRY,
+    DEFAULT_RUNNER_REGISTRY,
     ExperimentOrchestrator,
-    ExperimentPrediction,
+    JinjaPromptStrategy,
+    JsonFileResultStore,
+    PromptRegistry,
+    SZZ_OUTPUT_SCHEMA,
     build_szz_prompt,
     extract_git_subcommands,
 )
-from repository_pipeline import RepositoryPipeline
+from szz_agent.git import RepositoryPipeline
 
 
 def _init_local_repo(repo_dir: Path) -> tuple[str, str]:
@@ -51,6 +57,29 @@ class GitSubcommandExtractionTest(unittest.TestCase):
             ("blame",),
         )
         self.assertEqual(extract_git_subcommands("ls -la"), ())
+
+
+class PromptAndRegistryTest(unittest.TestCase):
+    def test_pydantic_generates_strict_json_schema(self) -> None:
+        self.assertEqual(SZZ_OUTPUT_SCHEMA, SzzStructuredOutput.model_json_schema())
+        self.assertIn("inducing_commits", SZZ_OUTPUT_SCHEMA["properties"])
+        self.assertIn("reasoning", SZZ_OUTPUT_SCHEMA["properties"])
+        self.assertFalse(SZZ_OUTPUT_SCHEMA.get("additionalProperties", True))
+
+    def test_default_registries_contain_builtin_implementations(self) -> None:
+        self.assertIn("v1-hash-only", DEFAULT_PROMPT_REGISTRY.versions())
+        self.assertIn("claude_code", DEFAULT_RUNNER_REGISTRY.names())
+
+    def test_custom_jinja_prompt_strategy_registration(self) -> None:
+        registry = PromptRegistry()
+        strategy = JinjaPromptStrategy(
+            version="v2-custom",
+            template_source="Fix={{ fixing_hashes[0] }} Project={{ workspace.entry.project_name }}",
+        )
+        registry.register(strategy)
+        self.assertEqual(registry.versions(), ("v2-custom",))
+        with self.assertRaises(KeyError):
+            registry.get("missing")
 
 
 class ClaudeCodeRunnerAndOrchestratorTest(unittest.TestCase):
@@ -131,6 +160,7 @@ class ClaudeCodeRunnerAndOrchestratorTest(unittest.TestCase):
         self.assertEqual(opts.output_format["type"], "json_schema")  # type: ignore[attr-defined]
 
         self.assertEqual(pred.status, "success")
+        self.assertEqual(pred.outcome_label, "HIT")
         self.assertEqual(pred.predicted_commits, (self.intro_sha,))
         self.assertEqual(pred.predicted_commits_raw, (self.intro_sha[:10],))
         self.assertEqual(pred.ground_truth_inducing_commits, (self.intro_sha,))
@@ -140,7 +170,6 @@ class ClaudeCodeRunnerAndOrchestratorTest(unittest.TestCase):
         self.assertEqual(pred.tool_calls[0].git_subcommands, ("show",))
         self.assertEqual(pred.tool_calls[1].git_subcommands, ("log",))
 
-        # Round-trip JSON serialization check
         round_trip = ExperimentPrediction.from_dict(pred.to_dict())
         self.assertEqual(round_trip.predicted_commits, pred.predicted_commits)
         self.assertEqual(round_trip.tool_calls, pred.tool_calls)
@@ -164,6 +193,7 @@ class ClaudeCodeRunnerAndOrchestratorTest(unittest.TestCase):
         runner = ClaudeCodeRunner(query_fn=failing_query)
         pred = asyncio.run(runner.run(ws, run_id="err_run"))
         self.assertEqual(pred.status, "error")
+        self.assertEqual(pred.outcome_label, "ERR")
         self.assertIn("Budget exceeded", pred.error or "")
 
     def test_orchestrator_persists_results_and_resumes_completed_entries(self) -> None:
@@ -188,7 +218,8 @@ class ClaudeCodeRunnerAndOrchestratorTest(unittest.TestCase):
 
         runner = ClaudeCodeRunner(query_fn=counting_query)
         results_root = self.root / "results"
-        orchestrator = ExperimentOrchestrator(self.pipeline, runner, results_root)
+        store = JsonFileResultStore(results_root)
+        orchestrator = ExperimentOrchestrator(self.pipeline, runner, store)
 
         # First run executes the agent and writes per-entry JSON + manifest.
         first = orchestrator.run([self.entry], run_id="pilot_01", agent_concurrency=1)
