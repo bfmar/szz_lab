@@ -7,9 +7,10 @@ __pycache__/
 # Jupyter
 .ipynb_checkpoints/
 
-# Cloned repositories & worktrees
+# Cloned repositories, worktrees & experiment results
 repository/clones/
 repository/worktrees/
+results/
 
 # OS / Editor
 .DS_Store
