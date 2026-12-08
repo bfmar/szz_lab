@@ -1,4 +1,4 @@
-"""Unit tests for RQ1 metrics and RQ2 trajectory analysis in `szz_analysis`."""
+"""Unit tests for RQ1 metrics, run repository, multi-run comparison, and RQ2 trajectories."""
 
 from __future__ import annotations
 
@@ -8,10 +8,16 @@ import tempfile
 import unittest
 
 from szz_analysis import (
+    AggregateMetrics,
+    CommandTaxonomy,
+    JsonRunRepository,
+    SearchStrategyClassifier,
     aggregate_metrics,
     build_scores_dataframe,
     build_trajectory_dataframe,
     classify_initial_strategy,
+    compare_runs,
+    compute_aggregate_metrics,
     count_git_subcommands,
     load_run_records,
     score_prediction,
@@ -72,9 +78,10 @@ class MetricsTest(unittest.TestCase):
         self.assertIsNone(empty_gt.f1)
         self.assertTrue(empty_gt.exact_match)
 
-    def test_load_run_records_and_aggregate_by_dataset(self) -> None:
+    def test_load_run_records_aggregate_and_compare_runs(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
-            run_dir = Path(tmp) / "pilot_01"
+            results_root = Path(tmp)
+            run_dir = results_root / "pilot_01"
             (run_dir / "back_to_the_roots").mkdir(parents=True)
             (run_dir / "vszz_verified_oracle").mkdir(parents=True)
 
@@ -116,10 +123,16 @@ class MetricsTest(unittest.TestCase):
                 encoding="utf-8",
             )
 
+            repo = JsonRunRepository()
+            self.assertEqual(repo.discover_runs(results_root), [run_dir])
             records = load_run_records(run_dir)
             self.assertEqual(len(records), 2)
+            typed_records = repo.load_records(run_dir)
+            self.assertEqual(len(typed_records), 2)
 
             df = build_scores_dataframe(records)
+            typed_agg = compute_aggregate_metrics(df)
+            self.assertIsInstance(typed_agg, AggregateMetrics)
             overall = aggregate_metrics(df)
             self.assertEqual(overall["entries"], 2)
             self.assertAlmostEqual(overall["micro_f1"], 0.5)
@@ -131,6 +144,10 @@ class MetricsTest(unittest.TestCase):
                 list(summary["scope"]),
                 ["back_to_the_roots", "vszz_verified_oracle", "overall"],
             )
+
+            comparison = compare_runs({"pilot_01": records})
+            self.assertEqual(list(comparison["run_name"]), ["pilot_01"])
+            self.assertAlmostEqual(float(comparison.iloc[0]["micro_f1"]), 0.5)
 
 
 class TrajectoryTest(unittest.TestCase):
@@ -164,6 +181,13 @@ class TrajectoryTest(unittest.TestCase):
 
         cmd_counts = count_git_subcommands(records).set_index("git_subcommand")["count"].to_dict()
         self.assertEqual(cmd_counts, {"show": 2, "log": 2, "blame": 2})
+
+    def test_custom_command_taxonomy_is_supported(self) -> None:
+        custom_classifier = SearchStrategyClassifier(
+            CommandTaxonomy(history_subcommands=frozenset({"reflog"}))
+        )
+        calls = [{"tool_name": "Bash", "git_subcommands": ["reflog"]}]
+        self.assertEqual(custom_classifier.classify_initial(calls), "history_first")
 
 
 if __name__ == "__main__":

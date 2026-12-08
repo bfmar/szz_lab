@@ -7,7 +7,9 @@ from collections.abc import Iterable, Mapping
 from typing import Any, Literal
 
 import pandas as pd
+from pydantic import BaseModel, ConfigDict
 
+from szz_analysis.models import ToolCallRecord
 
 SearchStrategy = Literal[
     "history_first",
@@ -18,22 +20,38 @@ SearchStrategy = Literal[
 ]
 
 HISTORY_SUBCOMMANDS = frozenset({"log", "rev-list", "shortlog", "whatchanged"})
+BLAME_SUBCOMMANDS = frozenset({"blame", "annotate"})
 CODE_TRACING_SUBCOMMANDS = frozenset({"blame", "annotate", "diff", "show"})
 FILE_SEARCH_TOOLS = frozenset({"Read", "Grep", "Glob"})
 
 
-def _iter_git_subcommands(tool_calls: Iterable[Mapping[str, Any]]) -> list[str]:
-    result: list[str] = []
-    for tc in tool_calls:
-        for sub in tc.get("git_subcommands") or ():
-            result.append(str(sub).lower())
-    return result
+class CommandTaxonomy(BaseModel):
+    """Configurable taxonomy mapping Git subcommands and tools to SZZ search strategies."""
+
+    model_config = ConfigDict(frozen=True)
+
+    history_subcommands: frozenset[str] = HISTORY_SUBCOMMANDS
+    blame_subcommands: frozenset[str] = BLAME_SUBCOMMANDS
+    code_tracing_subcommands: frozenset[str] = CODE_TRACING_SUBCOMMANDS
+    file_search_tools: frozenset[str] = FILE_SEARCH_TOOLS
+    initial_inspection_subcommand: str = "show"
 
 
-def classify_initial_strategy(
-    tool_calls: Iterable[Mapping[str, Any]],
-) -> SearchStrategy:
-    """Classify the agent's initial SZZ investigation strategy from its tool trajectory.
+def _normalize_tool_calls(
+    tool_calls: Iterable[ToolCallRecord | Mapping[str, Any]],
+) -> list[ToolCallRecord]:
+    return [
+        tc if isinstance(tc, ToolCallRecord) else ToolCallRecord.model_validate(tc)
+        for tc in tool_calls
+    ]
+
+
+def _iter_git_subcommands(calls: Iterable[ToolCallRecord]) -> list[str]:
+    return [sub for tc in calls for sub in tc.git_subcommands]
+
+
+class SearchStrategyClassifier:
+    """Configurable Strategy classifier for RQ2 agent investigation trajectories.
 
     Following *Rethinking SZZ Search Strategies*:
     - `history_first`: inspects commit history (`git log`/`rev-list`) before `git blame`
@@ -43,59 +61,91 @@ def classify_initial_strategy(
     - `file_search_first`: begins with repository file inspection (`Read`/`Grep`/`Glob`)
       without preceding Git history or blame commands.
     """
-    calls = list(tool_calls)
-    if not calls:
-        return "no_tools"
 
-    seen_initial_show = False
-    for tc in calls:
-        tool_name = str(tc.get("tool_name", ""))
-        git_subs = [str(s).lower() for s in (tc.get("git_subcommands") or ())]
+    def __init__(self, taxonomy: CommandTaxonomy | None = None) -> None:
+        self.taxonomy = taxonomy or CommandTaxonomy()
 
-        for sub in git_subs:
-            if sub in HISTORY_SUBCOMMANDS:
-                return "history_first"
-            if sub in {"blame", "annotate"}:
-                return "code_tracing_first"
-            if sub == "show" and not seen_initial_show:
-                # Inspecting the fixing commit itself is expected in all strategies;
-                # look at what the agent chooses next to distinguish search strategy.
-                seen_initial_show = True
-                continue
-            if sub in CODE_TRACING_SUBCOMMANDS:
-                return "code_tracing_first"
+    def classify_initial(
+        self, tool_calls: Iterable[ToolCallRecord | Mapping[str, Any]]
+    ) -> SearchStrategy:
+        calls = _normalize_tool_calls(tool_calls)
+        if not calls:
+            return "no_tools"
 
-        if not git_subs and tool_name in FILE_SEARCH_TOOLS:
-            return "file_search_first"
+        seen_initial_show = False
+        tax = self.taxonomy
 
-    return "code_tracing_first" if seen_initial_show else "other"
+        for tc in calls:
+            for sub in tc.git_subcommands:
+                if sub in tax.history_subcommands:
+                    return "history_first"
+                if sub in tax.blame_subcommands:
+                    return "code_tracing_first"
+                if sub == tax.initial_inspection_subcommand and not seen_initial_show:
+                    # Inspecting the fixing commit itself is expected across strategies;
+                    # classify based on what the agent chooses next.
+                    seen_initial_show = True
+                    continue
+                if sub in tax.code_tracing_subcommands:
+                    return "code_tracing_first"
+
+            if not tc.git_subcommands and tc.tool_name in tax.file_search_tools:
+                return "file_search_first"
+
+        return "code_tracing_first" if seen_initial_show else "other"
+
+    def used_history_before_blame(
+        self, tool_calls: Iterable[ToolCallRecord | Mapping[str, Any]]
+    ) -> bool:
+        """Return True if commit history (`git log`/`rev-list`) appeared before any `git blame`."""
+        tax = self.taxonomy
+        for sub in _iter_git_subcommands(_normalize_tool_calls(tool_calls)):
+            if sub in tax.history_subcommands:
+                return True
+            if sub in tax.blame_subcommands:
+                return False
+        return False
 
 
-def used_history_before_blame(tool_calls: Iterable[Mapping[str, Any]]) -> bool:
+DEFAULT_STRATEGY_CLASSIFIER = SearchStrategyClassifier()
+
+
+def classify_initial_strategy(
+    tool_calls: Iterable[ToolCallRecord | Mapping[str, Any]],
+    *,
+    classifier: SearchStrategyClassifier = DEFAULT_STRATEGY_CLASSIFIER,
+) -> SearchStrategy:
+    """Classify the agent's initial SZZ investigation strategy from its tool trajectory."""
+    return classifier.classify_initial(tool_calls)
+
+
+def used_history_before_blame(
+    tool_calls: Iterable[ToolCallRecord | Mapping[str, Any]],
+    *,
+    classifier: SearchStrategyClassifier = DEFAULT_STRATEGY_CLASSIFIER,
+) -> bool:
     """Return True if commit history (`git log`/`rev-list`) appeared before any `git blame`."""
-    git_subs = _iter_git_subcommands(tool_calls)
-    for sub in git_subs:
-        if sub in HISTORY_SUBCOMMANDS:
-            return True
-        if sub in {"blame", "annotate"}:
-            return False
-    return False
+    return classifier.used_history_before_blame(tool_calls)
 
 
-def build_trajectory_dataframe(records: Iterable[Mapping[str, Any]]) -> pd.DataFrame:
+def build_trajectory_dataframe(
+    records: Iterable[Mapping[str, Any]],
+    *,
+    classifier: SearchStrategyClassifier = DEFAULT_STRATEGY_CLASSIFIER,
+) -> pd.DataFrame:
     """Build a per-entry RQ2 trajectory summary table."""
-    rows = []
+    rows: list[dict[str, Any]] = []
     for rec in records:
-        calls = list(rec.get("tool_calls") or ())
+        calls = _normalize_tool_calls(rec.get("tool_calls") or ())
         git_subs = _iter_git_subcommands(calls)
         sub_counts = Counter(git_subs)
-        tool_counts = Counter(str(tc.get("tool_name", "")) for tc in calls)
+        tool_counts = Counter(tc.tool_name for tc in calls)
         rows.append(
             {
                 "source_dataset": rec.get("source_dataset"),
                 "cve_id": rec.get("cve_id"),
-                "initial_strategy": classify_initial_strategy(calls),
-                "history_before_blame": used_history_before_blame(calls),
+                "initial_strategy": classifier.classify_initial(calls),
+                "history_before_blame": classifier.used_history_before_blame(calls),
                 "used_git_log": sub_counts["log"] + sub_counts["rev-list"] > 0,
                 "used_git_blame": sub_counts["blame"] + sub_counts["annotate"] > 0,
                 "git_log_calls": sub_counts["log"] + sub_counts["rev-list"],
@@ -117,9 +167,8 @@ def count_git_subcommands(records: Iterable[Mapping[str, Any]]) -> pd.DataFrame:
     """Aggregate frequency of every Git subcommand across all experiment runs."""
     counter: Counter[str] = Counter()
     for rec in records:
-        counter.update(_iter_git_subcommands(rec.get("tool_calls") or ()))
+        calls = _normalize_tool_calls(rec.get("tool_calls") or ())
+        counter.update(_iter_git_subcommands(calls))
     if not counter:
         return pd.DataFrame(columns=["git_subcommand", "count"])
-    return pd.DataFrame(
-        counter.most_common(), columns=["git_subcommand", "count"]
-    )
+    return pd.DataFrame(counter.most_common(), columns=["git_subcommand", "count"])
