@@ -1,0 +1,16 @@
+[project]
+name = "szz-analysis"
+version = "0.1.0"
+description = "Ferramentas e notebooks para análise dos datasets de vulnerabilidades (Back to the Roots e V-SZZ)"
+requires-python = ">=3.11"
+dependencies = [
+    "ipykernel>=6.29.0",
+    "jupyterlab>=4.2.0",
+    "matplotlib>=3.9.0",
+    "nbconvert>=7.16.0",
+    "pandas>=2.2.0",
+]
+
+[build-system]
+requires = ["uv_build>=0.8.0,<0.14.0"]
+build-backend = "uv_build"
