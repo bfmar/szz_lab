@@ -1,0 +1,15 @@
+# Python / Virtualenv
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Cloned repositories & worktrees
+repository/clones/
+repository/worktrees/
+
+# OS / Editor
+.DS_Store

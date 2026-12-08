@@ -1,0 +1,17 @@
+[project]
+name = "szz-lab"
+version = "0.1.0"
+description = "Laboratório SZZ: análise de datasets de vulnerabilidades e processamento agêntico de repositórios"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "szz-analysis",
+    "szz-agent",
+]
+
+[tool.uv.workspace]
+members = ["analysis", "app"]
+
+[tool.uv.sources]
+szz-analysis = { workspace = true }
+szz-agent = { workspace = true }
