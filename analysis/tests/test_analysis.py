@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+import subprocess
 import tempfile
 import unittest
 
@@ -13,8 +14,10 @@ from szz_analysis import (
     JsonRunRepository,
     SearchStrategyClassifier,
     aggregate_metrics,
+    build_error_analysis_dataframe,
     build_scores_dataframe,
     build_trajectory_dataframe,
+    classify_git_relation,
     classify_initial_strategy,
     compare_runs,
     compute_aggregate_metrics,
@@ -22,6 +25,7 @@ from szz_analysis import (
     load_run_records,
     score_prediction,
     summarize_by_dataset,
+    summarize_error_modes,
     used_history_before_blame,
 )
 
@@ -188,6 +192,151 @@ class TrajectoryTest(unittest.TestCase):
         )
         calls = [{"tool_name": "Bash", "git_subcommands": ["reflog"]}]
         self.assertEqual(custom_classifier.classify_initial(calls), "history_first")
+
+
+class ErrorAnalysisTest(unittest.TestCase):
+    @staticmethod
+    def _git(cwd: Path, *args: str, env: dict[str, str] | None = None) -> str:
+        proc = subprocess.run(
+            ["git", *args],
+            cwd=cwd,
+            capture_output=True,
+            text=True,
+            check=True,
+            env=env,
+        )
+        return proc.stdout.strip()
+
+    def test_git_relations_and_error_modes_on_real_repo(self) -> None:
+        import os
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            work = tmp_path / "work"
+            work.mkdir()
+            self._git(work, "init", "-b", "main")
+            self._git(work, "config", "user.name", "Tester")
+            self._git(work, "config", "user.email", "tester@example.com")
+
+            def commit(filename: str, content: str, message: str, ts: str) -> str:
+                (work / filename).write_text(content, encoding="utf-8")
+                self._git(work, "add", filename)
+                env = {
+                    **os.environ,
+                    "GIT_AUTHOR_DATE": ts,
+                    "GIT_COMMITTER_DATE": ts,
+                }
+                self._git(work, "commit", "-m", message, env=env)
+                return self._git(work, "rev-parse", "HEAD")
+
+            c1 = commit("app.py", "x = 1\n", "Initial file creation", "2020-01-01T00:00:00Z")
+            c2 = commit("app.py", "x = vuln()\n", "Add feature with bug", "2020-02-01T00:00:00Z")
+            c3 = commit("app.py", "x = vuln()  # formatted\n", "Refactor formatting", "2020-03-01T00:00:00Z")
+            c4 = commit("app.py", "x = safe()\n", "Fix vulnerability", "2020-04-01T00:00:00Z")
+
+            # Divergent branch off c1 with same subject as c2 (cherry-pick simulation)
+            self._git(work, "checkout", "-b", "side", c1)
+            c_side = commit("app.py", "x = vuln()\n", "Add feature with bug (#99)", "2020-02-02T00:00:00Z")
+
+            # Clone into repository/clones/<slug>.git
+            repo_root = tmp_path / "repository"
+            clone_dir = repo_root / "clones" / "github.com__org__proj.git"
+            clone_dir.parent.mkdir(parents=True)
+            self._git(tmp_path, "clone", "--bare", str(work), str(clone_dir))
+
+            # Direct relation checks
+            rel_anc = classify_git_relation(clone_dir, c1, c2, c4)
+            self.assertEqual(rel_anc["git_relation"], "pred_is_ancestor_of_gt")
+            self.assertEqual(rel_anc["commits_between"], 1)
+            self.assertTrue(rel_anc["pred_creates_fix_file"])
+
+            rel_desc = classify_git_relation(clone_dir, c3, c2, c4)
+            self.assertEqual(rel_desc["git_relation"], "pred_is_descendant_of_gt")
+            self.assertTrue(rel_desc["pred_refactoring_like"])
+
+            rel_div = classify_git_relation(clone_dir, c_side, c2, c4)
+            self.assertEqual(rel_div["git_relation"], "divergent_branch")
+            self.assertTrue(rel_div["same_subject"])
+
+            # End-to-end DataFrame + summary
+            fake_prefix_sha = c2[:9] + "0" * (40 - 9)
+            records = [
+                {
+                    "source_dataset": "back_to_the_roots",
+                    "cve_id": "CVE-ANC",
+                    "project_name": "proj",
+                    "repository_url": "https://github.com/org/proj",
+                    "resolved_commit": c4,
+                    "ground_truth_inducing_commits": [c2],
+                    "predicted_commits": [c1],
+                    "status": "success",
+                    "tool_calls": [{"tool_name": "Bash", "git_subcommands": ["show", "log"], "tool_input": {"command": f"git show {c2[:8]}"}}],
+                },
+                {
+                    "source_dataset": "vszz_verified_oracle",
+                    "cve_id": "CVE-DESC",
+                    "project_name": "proj",
+                    "repository_url": "https://github.com/org/proj",
+                    "resolved_commit": c4,
+                    "ground_truth_inducing_commits": [c2],
+                    "predicted_commits": [c3],
+                    "status": "success",
+                },
+                {
+                    "source_dataset": "vszz_verified_oracle",
+                    "cve_id": "CVE-PREFIX",
+                    "project_name": "proj",
+                    "repository_url": "https://github.com/org/proj",
+                    "resolved_commit": c4,
+                    "ground_truth_inducing_commits": [c2],
+                    "predicted_commits": [fake_prefix_sha],
+                    "status": "success",
+                },
+                {
+                    "source_dataset": "back_to_the_roots",
+                    "cve_id": "CVE-PARTIAL",
+                    "project_name": "proj",
+                    "repository_url": "https://github.com/org/proj",
+                    "resolved_commit": c4,
+                    "ground_truth_inducing_commits": [c2],
+                    "predicted_commits": [c2, c3],
+                    "status": "success",
+                },
+                {
+                    "source_dataset": "vszz_verified_oracle",
+                    "cve_id": "CVE-EMPTY",
+                    "project_name": "proj",
+                    "repository_url": "https://github.com/org/proj",
+                    "resolved_commit": c4,
+                    "ground_truth_inducing_commits": [],
+                    "predicted_commits": [c3],
+                    "status": "success",
+                },
+                {
+                    "source_dataset": "back_to_the_roots",
+                    "cve_id": "CVE-EXACT",
+                    "project_name": "proj",
+                    "repository_url": "https://github.com/org/proj",
+                    "resolved_commit": c4,
+                    "ground_truth_inducing_commits": [c2],
+                    "predicted_commits": [c2],
+                    "status": "success",
+                },
+            ]
+            err_df = build_error_analysis_dataframe(records, repo_root)
+            self.assertEqual(len(err_df), 5)
+            modes = dict(zip(err_df["cve_id"], err_df["error_mode"]))
+            self.assertEqual(modes["CVE-ANC"], "deeper_than_gt_file_creation")
+            self.assertEqual(modes["CVE-DESC"], "shallower_than_gt_refactoring_or_large")
+            self.assertEqual(modes["CVE-PREFIX"], "sha_completion_hallucination")
+            self.assertEqual(modes["CVE-PARTIAL"], "partial_match_overprediction")
+            self.assertEqual(modes["CVE-EMPTY"], "empty_gt_false_alarm")
+            self.assertTrue(
+                bool(err_df.loc[err_df["cve_id"] == "CVE-ANC", "gt_mentioned_in_commands"].iloc[0])
+            )
+
+            summary = summarize_error_modes(err_df)
+            self.assertEqual(int(summary.loc["total", "total"]), 5)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,1528 @@
+[
+  {
+    "cve": "CVE-2008-6682",
+    "cwe": "CWE-79",
+    "repository": "https://github.com/apache/struts",
+    "fixing": [
+      "09147ffad2b3046ed21af0f524c5088e2ac551e",
+      "bd3f2f59c9b09f70aed3ebab6bb69b464ee2d6c",
+      "dae026a0f0511f83852053bae9d5a622e7f8048",
+      "dbc620f84ffb626c6e6738afe0578d617a2b3d3",
+      "93866341ec5396d07b5829be55110ff09dc81bc"
+    ],
+    "introducing": "c01d3a92db7f71f751a0522912d24bcf4a94a1b0",
+    "intro_stats": {
+      "c01d3a92db7f71f751a0522912d24bcf4a94a1b0": {
+        "add": 333578,
+        "del": 0
+      }
+    },
+    "fixing_stats": {
+      "09147ffad2b3046ed21af0f524c5088e2ac551e": {
+        "add": 7,
+        "del": 3
+      },
+      "bd3f2f59c9b09f70aed3ebab6bb69b464ee2d6c": {
+        "add": 2,
+        "del": 3
+      },
+      "dae026a0f0511f83852053bae9d5a622e7f8048": {
+        "add": 35,
+        "del": 2
+      },
+      "dbc620f84ffb626c6e6738afe0578d617a2b3d3": {
+        "add": 6,
+        "del": 2
+      },
+      "93866341ec5396d07b5829be55110ff09dc81bc": {
+        "add": 33,
+        "del": 1
+      }
+    },
+    "days_between": 671,
+    "fixing_lines": {
+      "core/src/main/java/org/apache/struts2/views/util/UrlHelper.java": "179;181",
+      "core/src/main/java/org/apache/struts2/components/Anchor.java": "77"
+    },
+    "introducing_lines": {}
+  },
+  {
+    "cve": "CVE-2011-1772",
+    "cwe": "CWE-79",
+    "repository": "https://github.com/apache/struts",
+    "fixing": [
+      "885ab3459e146ff830d1f7257f809f4a3dd4493a"
+    ],
+    "introducing": "0c543aef318341ca9bd482e15f1637497b8a4dfd",
+    "intro_stats": {
+      "0c543aef318341ca9bd482e15f1637497b8a4dfd": {
+        "add": 72963,
+        "del": 0
+      }
+    },
+    "fixing_stats": {
+      "885ab3459e146ff830d1f7257f809f4a3dd4493a": {
+        "add": 6,
+        "del": 6
+      }
+    },
+    "days_between": 377,
+    "fixing_lines": {
+      "xwork-core/src/main/java/com/opensymphony/xwork2/DefaultActionProxy.java": "77;80"
+    },
+    "introducing_lines": {
+      "xwork-core/src/main/java/com/opensymphony/xwork2/DefaultActionProxy.java": "77;80"
+    }
+  },
+  {
+    "cve": "CVE-2012-0391",
+    "cwe": "CWE-20",
+    "repository": "https://github.com/apache/struts",
+    "fixing": [
+      "5f54b8d087f5125d96838aafa5f64c2190e6885b",
+      "b4265d369dc29d57a9f2846a85b26598e83f3892"
+    ],
+    "introducing": [
+      "0c543aef318341ca9bd482e15f1637497b8a4dfd",
+      "c01d3a92db7f71f751a0522912d24bcf4a94a1b0"
+    ],
+    "intro_stats": {
+      "0c543aef318341ca9bd482e15f1637497b8a4dfd": {
+        "add": 72963,
+        "del": 0
+      },
+      "c01d3a92db7f71f751a0522912d24bcf4a94a1b0": {
+        "add": 333578,
+        "del": 0
+      }
+    },
+    "fixing_stats": {
+      "5f54b8d087f5125d96838aafa5f64c2190e6885b": {
+        "add": 52,
+        "del": 14
+      },
+      "b4265d369dc29d57a9f2846a85b26598e83f3892": {
+        "add": 94,
+        "del": 85
+      }
+    },
+    "days_between": 1965,
+    "fixing_lines": {
+      "core/src/main/java/org/apache/struts2/interceptor/StrutsConversionErrorInterceptor.java": "83"
+    },
+    "introducing_lines": {}
+  },
+  {
+    "cve": "CVE-2012-4387",
+    "cwe": "CWE-264",
+    "repository": "https://github.com/apache/struts",
+    "fixing": [
+      "87935af56a27235e9399308ee1fcfb74f8edcefa"
+    ],
+    "introducing": "0c543aef3d8ac6dc9d65a6e1fc2d7fc1a1ff1a1b",
+    "intro_stats": {
+      "0c543aef3d8ac6dc9d65a6e1fc2d7fc1a1ff1a1b": {
+        "add": 0,
+        "del": 0
+      }
+    },
+    "fixing_stats": {
+      "87935af56a27235e9399308ee1fcfb74f8edcefa": {
+        "add": 68,
+        "del": 6
+      }
+    },
+    "days_between": 0,
+    "fixing_lines": {},
+    "introducing_lines": {}
+  },
+  {
+    "cve": "CVE-2013-2248",
+    "cwe": "CWE-20",
+    "repository": "https://github.com/apache/struts",
+    "fixing": [
+      "3cfe34fefedcf0fdcfcb061c0aea34a715b7de6",
+      "630e1ba065a8215c4e9ac03bfb09be9d655c2b6e"
+    ],
+    "introducing": "c01d3a92db7f71f751a0522912d24bcf4a94a1b0",
+    "intro_stats": {
+      "c01d3a92db7f71f751a0522912d24bcf4a94a1b0": {
+        "add": 333578,
+        "del": 0
+      }
+    },
+    "fixing_stats": {
+      "3cfe34fefedcf0fdcfcb061c0aea34a715b7de6": {
+        "add": 48,
+        "del": 69
+      },
+      "630e1ba065a8215c4e9ac03bfb09be9d655c2b6e": {
+        "add": 48,
+        "del": 69
+      }
+    },
+    "days_between": 2669,
+    "fixing_lines": {
+      "core/src/main/java/org/apache/struts2/dispatcher/mapper/DefaultActionMapper.java": "207"
+    },
+    "introducing_lines": {
+      "core/src/main/java/org/apache/struts2/dispatcher/mapper/DefaultActionMapper.java": "152"
+    }
+  },
+  {
+    "cve": "CVE-2014-0094",
+    "cwe": "NVD-CWE-noinfo",
+    "repository": "https://github.com/apache/struts",
+    "fixing": [
+      "74e26830d2849a84729b33497f729e0f033dc147"
+    ],
+    "introducing": "5649ff1ac5a04389e3a1c8aa47ad7673a66ed48f",
+    "intro_stats": {
+      "5649ff1ac5a04389e3a1c8aa47ad7673a66ed48f": {
+        "add": 16,
+        "del": 26
+      }
+    },
+    "fixing_stats": {
+      "74e26830d2849a84729b33497f729e0f033dc147": {
+        "add": 7,
+        "del": 3
+      }
+    },
+    "days_between": 255,
+    "fixing_lines": {
+      "core/src/main/java/com/opensymphony/xwork2/security/DefaultExcludedPatternsChecker.java": "20"
+    },
+    "introducing_lines": {}
+  },
+  {
+    "cve": "CVE-2014-0116",
+    "cwe": "CWE-264",
+    "repository": "https://github.com/apache/struts",
+    "fixing": [
+      "74e26830d2849a84729b33497f729e0f033dc147"
+    ],
+    "introducing": "5649ff1ac5a04389e3a1c8aa47ad7673a66ed48f",
+    "intro_stats": {
+      "5649ff1ac5a04389e3a1c8aa47ad7673a66ed48f": {
+        "add": 16,
+        "del": 26
+      }
+    },
+    "fixing_stats": {
+      "74e26830d2849a84729b33497f729e0f033dc147": {
+        "add": 7,
+        "del": 3
+      }
+    },
+    "days_between": 255,
+    "fixing_lines": {
+      "core/src/main/java/com/opensymphony/xwork2/security/DefaultExcludedPatternsChecker.java": "20"
+    },
+    "introducing_lines": {}
+  },
+  {
+    "cve": "CVE-2014-7809",
+    "cwe": "CWE-352",
+    "repository": "https://github.com/apache/struts",
+    "fixing": [
+      "1f301038a751bf16e525607c3db513db835b2999"
+    ],
+    "introducing": "7a0a6d58016b244e9521442f1e9666521f5c61b9",
+    "intro_stats": {
+      "7a0a6d58016b244e9521442f1e9666521f5c61b9": {
+        "add": 89,
+        "del": 60
+      }
+    },
+    "fixing_stats": {
+      "1f301038a751bf16e525607c3db513db835b2999": {
+        "add": 2,
+        "del": 1
+      }
+    },
+    "days_between": 2994,
+    "fixing_lines": {},
+    "introducing_lines": {}
+  },
+  {
+    "cve": "CVE-2016-0785",
+    "cwe": "CWE-20",
+    "repository": "https://github.com/apache/struts",
+    "fixing": [
+      "15857a69e7baf3675804495a5954cd0756ac8364"
+    ],
+    "introducing": "c01d3a92db7f71f751a0522912d24bcf4a94a1b0",
+    "intro_stats": {
+      "c01d3a92db7f71f751a0522912d24bcf4a94a1b0": {
+        "add": 333578,
+        "del": 0
+      }
+    },
+    "fixing_stats": {
+      "15857a69e7baf3675804495a5954cd0756ac8364": {
+        "add": 56,
+        "del": 5
+      }
+    },
+    "days_between": 3635,
+    "fixing_lines": {},
+    "introducing_lines": {}
+  },
+  {
+    "cve": "CVE-2016-3082",
+    "cwe": "CWE-20",
+    "repository": "https://github.com/apache/struts",
+    "fixing": [
+      "6bd694b7980494c12d49ca1bf39f12aec3e03e2f"
+    ],
+    "introducing": "c01d3a92db7f71f751a0522912d24bcf4a94a1b0",
+    "intro_stats": {
+      "c01d3a92db7f71f751a0522912d24bcf4a94a1b0": {
+        "add": 333578,
+        "del": 0
+      }
+    },
+    "fixing_stats": {
+      "6bd694b7980494c12d49ca1bf39f12aec3e03e2f": {
+        "add": 1,
+        "del": 6
+      }
+    },
+    "days_between": 3694,
+    "fixing_lines": {
+      "core/src/main/java/org/apache/struts2/views/xslt/XSLTResult.java": "407"
+    },
+    "introducing_lines": {}
+  },
+  {
+    "cve": "CVE-2016-3087",
+    "cwe": "CWE-20",
+    "repository": "https://github.com/apache/struts",
+    "fixing": [
+      "98d2692e434fe7f4d445ade24fe2c9860de1c13f",
+      "6bd694b7980494c12d49ca1bf39f12aec3e03e2f"
+    ],
+    "introducing": "c01d3a92db7f71f751a0522912d24bcf4a94a1b0",
+    "intro_stats": {
+      "c01d3a92db7f71f751a0522912d24bcf4a94a1b0": {
+        "add": 333578,
+        "del": 0
+      }
+    },
+    "fixing_stats": {
+      "98d2692e434fe7f4d445ade24fe2c9860de1c13f": {
+        "add": 1,
+        "del": 6
+      },
+      "6bd694b7980494c12d49ca1bf39f12aec3e03e2f": {
+        "add": 1,
+        "del": 6
+      }
+    },
+    "days_between": 3680,
+    "fixing_lines": {},
+    "introducing_lines": {}
+  },
+  {
+    "cve": "CVE-2016-4465",
+    "cwe": "CWE-20",
+    "repository": "https://github.com/apache/struts",
+    "fixing": [
+      "eccc31ebce5430f9e91b9684c63eaaf885e603f9",
+      "a0fdca138feec2c2e94eb75ca1f8b76678b4d152"
+    ],
+    "introducing": "31be88afa28fb9b1e9854d0d7673ab9b979cf9be",
+    "intro_stats": {
+      "31be88afa28fb9b1e9854d0d7673ab9b979cf9be": {
+        "add": 96,
+        "del": 0
+      }
+    },
+    "fixing_stats": {
+      "eccc31ebce5430f9e91b9684c63eaaf885e603f9": {
+        "add": 2,
+        "del": 1
+      },
+      "a0fdca138feec2c2e94eb75ca1f8b76678b4d152": {
+        "add": 2,
+        "del": 1
+      }
+    },
+    "days_between": 827,
+    "fixing_lines": {
+      "xwork-core/src/main/java/com/opensymphony/xwork2/validator/validators/URLValidator.java": "85"
+    },
+    "introducing_lines": {
+      "xwork-core/src/main/java/com/opensymphony/xwork2/validator/validators/URLValidator.java": "100-114"
+    }
+  },
+  {
+    "cve": "CVE-2016-8738",
+    "cwe": "CWE-20",
+    "repository": "https://github.com/apache/struts",
+    "fixing": [
+      "554b9dddb0fbd1e581ef577dd62a7c22955ad0f6"
+    ],
+    "introducing": "a0fdca138feec2c2e94eb75ca1f8b76678b4d152",
+    "intro_stats": {
+      "a0fdca138feec2c2e94eb75ca1f8b76678b4d152": {
+        "add": 2,
+        "del": 1
+      }
+    },
+    "fixing_stats": {
+      "554b9dddb0fbd1e581ef577dd62a7c22955ad0f6": {
+        "add": 1,
+        "del": 1
+      }
+    },
+    "days_between": 155,
+    "fixing_lines": {},
+    "introducing_lines": {}
+  },
+  {
+    "cve": "CVE-2017-9805",
+    "cwe": "CWE-502",
+    "repository": "https://github.com/apache/struts",
+    "fixing": [
+      "19494718865f2fb7da5ea363de3822f87fbda264",
+      "6dd6e5cfb7b5e020abffe7e8091bd63fe97c10af"
+    ],
+    "introducing": "6229ad7a4726717bf594e9b4e4afa90e1e028829",
+    "intro_stats": {
+      "6229ad7a4726717bf594e9b4e4afa90e1e028829": {
+        "add": 2857,
+        "del": 0
+      }
+    },
+    "fixing_stats": {
+      "19494718865f2fb7da5ea363de3822f87fbda264": {
+        "add": 158,
+        "del": 3
+      },
+      "6dd6e5cfb7b5e020abffe7e8091bd63fe97c10af": {
+        "add": 158,
+        "del": 3
+      }
+    },
+    "days_between": 3568,
+    "fixing_lines": {},
+    "introducing_lines": {}
+  },
+  {
+    "cve": "CVE-2013-7330",
+    "cwe": "CWE-264",
+    "repository": "https://github.com/jenkinsci/jenkins",
+    "fixing": [
+      "36342d71e29e0620f803a7470ce96c61761648d8"
+    ],
+    "introducing": "7b7be1e1ee0bd5af3049f68f7b087d04f0231d18",
+    "intro_stats": {
+      "7b7be1e1ee0bd5af3049f68f7b087d04f0231d18": {
+        "add": 88,
+        "del": 65
+      }
+    },
+    "fixing_stats": {
+      "36342d71e29e0620f803a7470ce96c61761648d8": {
+        "add": 19,
+        "del": 5
+      }
+    },
+    "days_between": 1883,
+    "fixing_lines": {},
+    "introducing_lines": {}
+  },
+  {
+    "cve": "CVE-2014-2058",
+    "cwe": "CWE-264",
+    "repository": "https://github.com/jenkinsci/jenkins",
+    "fixing": [
+      "b6b2a367a7976be80a799c6a49fa6c58d778b50e"
+    ],
+    "introducing": "36342d71e29e0620f803a7470ce96c61761648d8",
+    "intro_stats": {
+      "36342d71e29e0620f803a7470ce96c61761648d8": {
+        "add": 19,
+        "del": 5
+      }
+    },
+    "fixing_stats": {
+      "b6b2a367a7976be80a799c6a49fa6c58d778b50e": {
+        "add": 52,
+        "del": 1
+      }
+    },
+    "days_between": 362,
+    "fixing_lines": {},
+    "introducing_lines": {}
+  },
+  {
+    "cve": "CVE-2014-2064",
+    "cwe": "CWE-200",
+    "repository": "https://github.com/jenkinsci/jenkins",
+    "fixing": [
+      "fbf96734470caba9364f04e0b77b0bae7293a1ec"
+    ],
+    "introducing": "1952937655c28bf5e523b8ea806dba504e76d65f",
+    "intro_stats": {
+      "1952937655c28bf5e523b8ea806dba504e76d65f": {
+        "add": 19,
+        "del": 95
+      }
+    },
+    "fixing_stats": {
+      "fbf96734470caba9364f04e0b77b0bae7293a1ec": {
+        "add": 11,
+        "del": 2
+      }
+    },
+    "days_between": 1433,
+    "fixing_lines": {},
+    "introducing_lines": {}
+  },
+  {
+    "cve": "CVE-2014-2065",
+    "cwe": "CWE-79",
+    "repository": "https://github.com/jenkinsci/jenkins",
+    "fixing": [
+      "a0b00508eeb74d7033dc4100eb382df4e8fa72e7"
+    ],
+    "introducing": [
+      "eb1a1ffa9432318afba67ada4cf8ba2b5d573bfd",
+      "efbb3fcc84055c854cd12dbe683304a03e88d14c"
+    ],
+    "intro_stats": {
+      "eb1a1ffa9432318afba67ada4cf8ba2b5d573bfd": {
+        "add": 901,
+        "del": 723
+      },
+      "efbb3fcc84055c854cd12dbe683304a03e88d14c": {
+        "add": 46,
+        "del": 36
+      }
+    },
+    "fixing_stats": {
+      "a0b00508eeb74d7033dc4100eb382df4e8fa72e7": {
+        "add": 15,
+        "del": 7
+      }
+    },
+    "days_between": 2642,
+    "fixing_lines": {},
+    "introducing_lines": {}
+  },
+  {
+    "cve": "CVE-2014-2067",
+    "cwe": "CWE-79",
+    "repository": "https://github.com/jenkinsci/jenkins",
+    "fixing": [
+      "5d57c855f3147bfc5e7fda9252317b428a700014"
+    ],
+    "introducing": "1be0d946d9b2ee87b226fa7225866aefb1077823",
+    "intro_stats": {
+      "1be0d946d9b2ee87b226fa7225866aefb1077823": {
+        "add": 23,
+        "del": 14
+      }
+    },
+    "fixing_stats": {
+      "5d57c855f3147bfc5e7fda9252317b428a700014": {
+        "add": 7,
+        "del": 3
+      }
+    },
+    "days_between": 1801,
+    "fixing_lines": {},
+    "introducing_lines": {}
+  },
+  {
+    "cve": "CVE-2014-2068",
+    "cwe": "CWE-264",
+    "repository": "https://github.com/jenkinsci/jenkins",
+    "fixing": [
+      "0530a6645aac10fec005614211660e98db44b5eb"
+    ],
+    "introducing": "6784369b13c598fcd85c06f28d1a7d76cc20dcc8",
+    "intro_stats": {
+      "6784369b13c598fcd85c06f28d1a7d76cc20dcc8": {
+        "add": 120,
+        "del": 16
+      }
+    },
+    "fixing_stats": {
+      "0530a6645aac10fec005614211660e98db44b5eb": {
+        "add": 1,
+        "del": 1
+      }
+    },
+    "days_between": 1124,
+    "fixing_lines": {},
+    "introducing_lines": {}
+  },
+  {
+    "cve": "CVE-2015-8103",
+    "cwe": "CWE-502",
+    "repository": "https://github.com/jenkinsci/jenkins",
+    "fixing": [
+      "5bd9b55a2a3249939fd78c501b8959a804c1164b"
+    ],
+    "introducing": "0d4117e48fe1152c07ab49dd9b662eb14a459e58",
+    "intro_stats": {
+      "0d4117e48fe1152c07ab49dd9b662eb14a459e58": {
+        "add": 517,
+        "del": 21
+      }
+    },
+    "fixing_stats": {
+      "5bd9b55a2a3249939fd78c501b8959a804c1164b": {
+        "add": 243,
+        "del": 5
+      }
+    },
+    "days_between": 1598,
+    "fixing_lines": {},
+    "introducing_lines": {}
+  },
+  {
+    "cve": "CVE-2017-1000391",
+    "cwe": "CWE-20",
+    "repository": "https://github.com/jenkinsci/jenkins",
+    "fixing": [
+      "566a8ddb885f0bef9bc848e60455c0aabbf0c1d3"
+    ],
+    "introducing": "a018bbabfb44da6fb7e5ae4b5013da34fca40086",
+    "intro_stats": {
+      "a018bbabfb44da6fb7e5ae4b5013da34fca40086": {
+        "add": 262,
+        "del": 35
+      }
+    },
+    "fixing_stats": {
+      "566a8ddb885f0bef9bc848e60455c0aabbf0c1d3": {
+        "add": 799,
+        "del": 6
+      }
+    },
+    "days_between": 1284,
+    "fixing_lines": {},
+    "introducing_lines": {}
+  },
+  {
+    "cve": "CVE-2017-1000395",
+    "cwe": "CWE-200",
+    "repository": "https://github.com/jenkinsci/jenkins",
+    "fixing": [
+      "7b1f8e96a8d97dd09e5e093fcdb010b3295acc77"
+    ],
+    "introducing": "f09983ec8fc95bd85e7cacba33253ac88ff227b3",
+    "intro_stats": {
+      "f09983ec8fc95bd85e7cacba33253ac88ff227b3": {
+        "add": 9,
+        "del": 0
+      }
+    },
+    "fixing_stats": {
+      "7b1f8e96a8d97dd09e5e093fcdb010b3295acc77": {
+        "add": 35,
+        "del": 1
+      }
+    },
+    "days_between": 3548,
+    "fixing_lines": {},
+    "introducing_lines": {}
+  },
+  {
+    "cve": "CVE-2017-1000398",
+    "cwe": "CWE-200",
+    "repository": "https://github.com/jenkinsci/jenkins",
+    "fixing": [
+      "da06fd471cea79123821c778228eeb08e1cedcc7"
+    ],
+    "introducing": "bf3c016358b3a5ebc8626d1952c55a5988239ece",
+    "intro_stats": {
+      "bf3c016358b3a5ebc8626d1952c55a5988239ece": {
+        "add": 1,
+        "del": 0
+      }
+    },
+    "fixing_stats": {
+      "da06fd471cea79123821c778228eeb08e1cedcc7": {
+        "add": 41,
+        "del": 6
+      }
+    },
+    "days_between": 3215,
+    "fixing_lines": {},
+    "introducing_lines": {}
+  },
+  {
+    "cve": "CVE-2017-1000400",
+    "cwe": "CWE-862",
+    "repository": "https://github.com/jenkinsci/jenkins",
+    "fixing": [
+      "b2083a387a5bdb6f7ee7f7c81a1f6312aca2a558"
+    ],
+    "introducing": "91336442ff91bcb5fe3a45a18a41fac9e337aa98",
+    "intro_stats": {
+      "91336442ff91bcb5fe3a45a18a41fac9e337aa98": {
+        "add": 3,
+        "del": 0
+      }
+    },
+    "fixing_stats": {
+      "b2083a387a5bdb6f7ee7f7c81a1f6312aca2a558": {
+        "add": 98,
+        "del": 3
+      }
+    },
+    "days_between": 3715,
+    "fixing_lines": {},
+    "introducing_lines": {}
+  },
+  {
+    "cve": "CVE-2018-1000406",
+    "cwe": "CWE-22",
+    "repository": "https://github.com/jenkinsci/jenkins",
+    "fixing": [
+      "c3351d2e7c3edfee82b9470e9aa1168982296072"
+    ],
+    "introducing": "d6139d2a061ed31e5177bfcf9d8d3d27fa9a67a4",
+    "intro_stats": {
+      "d6139d2a061ed31e5177bfcf9d8d3d27fa9a67a4": {
+        "add": 181,
+        "del": 24
+      }
+    },
+    "fixing_stats": {
+      "c3351d2e7c3edfee82b9470e9aa1168982296072": {
+        "add": 369,
+        "del": 2
+      }
+    },
+    "days_between": 3658,
+    "fixing_lines": {},
+    "introducing_lines": {}
+  },
+  {
+    "cve": "CVE-2018-1999044",
+    "cwe": "CWE-835",
+    "repository": "https://github.com/jenkinsci/jenkins",
+    "fixing": [
+      "e5046911c57e60a1d6d8aca9b21bd9093b0f3763"
+    ],
+    "introducing": "489f8d9b771a942ba31965f413bdc20b4659ea4f",
+    "intro_stats": {
+      "489f8d9b771a942ba31965f413bdc20b4659ea4f": {
+        "add": 127,
+        "del": 18
+      }
+    },
+    "fixing_stats": {
+      "e5046911c57e60a1d6d8aca9b21bd9093b0f3763": {
+        "add": 8,
+        "del": 1
+      }
+    },
+    "days_between": 2882,
+    "fixing_lines": {},
+    "introducing_lines": {}
+  },
+  {
+    "cve": "CVE-2011-1582",
+    "cwe": "CWE-264",
+    "repository": "https://github.com/apache/tomcat",
+    "fixing": [
+      "299b26af66793438c323ea6b18462fa44683080f"
+    ],
+    "introducing": "5fd4e9be3628708a9a9396c93a7297acc769350b",
+    "intro_stats": {
+      "5fd4e9be3628708a9a9396c93a7297acc769350b": {
+        "add": 12,
+        "del": 5
+      }
+    },
+    "fixing_stats": {
+      "299b26af66793438c323ea6b18462fa44683080f": {
+        "add": 6,
+        "del": 1
+      }
+    },
+    "days_between": 60,
+    "fixing_lines": {},
+    "introducing_lines": {}
+  },
+  {
+    "cve": "CVE-2018-11784",
+    "cwe": "CWE-601",
+    "repository": "https://github.com/apache/tomcat",
+    "fixing": [
+      "efb860b3ff8ebcf606199b8d0d432f76898040da"
+    ],
+    "introducing": "89cd0cf33a99dbbcf5c69050a83b6876e39269d7",
+    "intro_stats": {
+      "89cd0cf33a99dbbcf5c69050a83b6876e39269d7": {
+        "add": 232,
+        "del": 8
+      }
+    },
+    "fixing_stats": {
+      "efb860b3ff8ebcf606199b8d0d432f76898040da": {
+        "add": 8,
+        "del": 0
+      }
+    },
+    "days_between": 1020,
+    "fixing_lines": {
+      "java/org/apache/catalina/servlets/DefaultServlet.java": "1316-1319"
+    },
+    "introducing_lines": {}
+  },
+  {
+    "cve": "CVE-2018-8037",
+    "cwe": "CWE-362",
+    "repository": "https://github.com/apache/tomcat",
+    "fixing": [
+      "ed4b9d791f9470e4c3de691dd0153a9ce431701b"
+    ],
+    "introducing": "8460d7712dcbb72e3d4f2f8ebb9a26fc4e9ddcf9",
+    "intro_stats": {
+      "8460d7712dcbb72e3d4f2f8ebb9a26fc4e9ddcf9": {
+        "add": 37,
+        "del": 2
+      }
+    },
+    "fixing_stats": {
+      "ed4b9d791f9470e4c3de691dd0153a9ce431701b": {
+        "add": 6,
+        "del": 3
+      }
+    },
+    "days_between": 741,
+    "fixing_lines": {
+      "java/org/apache/tomcat/util/net/Nio2Endpoint.java": "845",
+      "java/org/apache/tomcat/util/net/NioEndpoint.java": "1144"
+    },
+    "introducing_lines": {
+      "java/org/apache/tomcat/util/net/Nio2Endpoint.java": "901"
+    }
+  },
+  {
+    "cve": "CVE-2019-0232",
+    "cwe": "CWE-78",
+    "repository": "https://github.com/apache/tomcat",
+    "fixing": [
+      "5bc4e6",
+      "7f0221"
+    ],
+    "introducing": [
+      "34601668ef04ac05695a8b145daf5444194948b7",
+      "96f8cc2ce0d4824c28d7fd2ad7a813d15bb9e2c1"
+    ],
+    "intro_stats": {
+      "34601668ef04ac05695a8b145daf5444194948b7": {
+        "add": 59,
+        "del": 143
+      },
+      "96f8cc2ce0d4824c28d7fd2ad7a813d15bb9e2c1": {
+        "add": 59,
+        "del": 143
+      }
+    },
+    "fixing_stats": {
+      "5bc4e6": {
+        "add": 80,
+        "del": 2
+      },
+      "7f0221": {
+        "add": 80,
+        "del": 2
+      }
+    },
+    "days_between": 4654,
+    "fixing_lines": {
+      "java/org/apache/catalina/servlets/CGIServlet.java": "825-833"
+    },
+    "introducing_lines": {}
+  },
+  {
+    "cve": "CVE-2019-17563",
+    "cwe": "CWE-384",
+    "repository": "https://github.com/apache/tomcat",
+    "fixing": [
+      "e19a20",
+      "1ecba1",
+      "ab72a1"
+    ],
+    "introducing": "a84fabcbc6fee8a69253ad92a304b4718e96a7c9",
+    "intro_stats": {
+      "a84fabcbc6fee8a69253ad92a304b4718e96a7c9": {
+        "add": 264772,
+        "del": 0
+      }
+    },
+    "fixing_stats": {
+      "e19a20": {
+        "add": 15,
+        "del": 26
+      },
+      "1ecba1": {
+        "add": 15,
+        "del": 26
+      },
+      "ab72a1": {
+        "add": 15,
+        "del": 26
+      }
+    },
+    "days_between": 5002,
+    "fixing_lines": {
+      "java/org/apache/catalina/authenticator/AuthenticatorBase.java": "1138;1139;1142"
+    },
+    "introducing_lines": {
+      "java/org/apache/catalina/authenticator/AuthenticatorBase.java": "715"
+    }
+  },
+  {
+    "cve": "CVE-2019-17569",
+    "cwe": "CWE-444",
+    "repository": "https://github.com/apache/tomcat",
+    "fixing": [
+      "060ecc",
+      "959f1d",
+      "b191a0"
+    ],
+    "introducing": [
+      "b3a8e01654549b0b79fc7c7684cd492cd5aafe4b",
+      "ab256a555165db803ae2f9f7afaa3279d1050ddc",
+      "8b3ad14673c21290918ddeb38a28c6af4170e6f9"
+    ],
+    "intro_stats": {
+      "b3a8e01654549b0b79fc7c7684cd492cd5aafe4b": {
+        "add": 13,
+        "del": 14
+      },
+      "ab256a555165db803ae2f9f7afaa3279d1050ddc": {
+        "add": 13,
+        "del": 14
+      },
+      "8b3ad14673c21290918ddeb38a28c6af4170e6f9": {
+        "add": 12,
+        "del": 16
+      }
+    },
+    "fixing_stats": {
+      "060ecc": {
+        "add": 123,
+        "del": 33
+      },
+      "959f1d": {
+        "add": 123,
+        "del": 33
+      },
+      "b191a0": {
+        "add": 123,
+        "del": 33
+      }
+    },
+    "days_between": 97,
+    "fixing_lines": {
+      "java/org/apache/coyote/http11/Http11Processor.java": "726-733"
+    },
+    "introducing_lines": {}
+  },
+  {
+    "cve": "CVE-2020-11996",
+    "cwe": "NVD-CWE-noinfo",
+    "repository": "https://github.com/apache/tomcat",
+    "fixing": [
+      "9434a44d3449d620b1be70206819f8275b4a750",
+      "9a0231683a77e2957cea0fdee88b193b30b0c97",
+      "c8acd2ab7371e39aeca7c306f3b5380f00afe55"
+    ],
+    "introducing": "9d85c135562e08dca2f6f04b5b1f89c4d64f7f47",
+    "intro_stats": {
+      "9d85c135562e08dca2f6f04b5b1f89c4d64f7f47": {
+        "add": 52,
+        "del": 16
+      }
+    },
+    "fixing_stats": {
+      "9434a44d3449d620b1be70206819f8275b4a750": {
+        "add": 36,
+        "del": 9
+      },
+      "9a0231683a77e2957cea0fdee88b193b30b0c97": {
+        "add": 36,
+        "del": 9
+      },
+      "c8acd2ab7371e39aeca7c306f3b5380f00afe55": {
+        "add": 36,
+        "del": 9
+      }
+    },
+    "days_between": 1807,
+    "fixing_lines": {
+      "java/org/apache/coyote/http2/Http2UpgradeHandler.java": "1476-1480"
+    },
+    "introducing_lines": {}
+  },
+  {
+    "cve": "CVE-2020-13935",
+    "cwe": "CWE-835",
+    "repository": "https://github.com/apache/tomcat",
+    "fixing": [
+      "12d715676038efbf9c728af10163f8277fc019d",
+      "1c1c77b0efb667cea80b532440b44cea1dc427c",
+      "40fa74c74822711ab878079d0a69f7357926723"
+    ],
+    "introducing": "6c59ae453e721c95e2d18af165a798e06a6e1300",
+    "intro_stats": {
+      "6c59ae453e721c95e2d18af165a798e06a6e1300": {
+        "add": 279,
+        "del": 8
+      }
+    },
+    "fixing_stats": {
+      "12d715676038efbf9c728af10163f8277fc019d": {
+        "add": 16,
+        "del": 0
+      },
+      "1c1c77b0efb667cea80b532440b44cea1dc427c": {
+        "add": 16,
+        "del": 0
+      },
+      "40fa74c74822711ab878079d0a69f7357926723": {
+        "add": 16,
+        "del": 0
+      }
+    },
+    "days_between": 2763,
+    "fixing_lines": {
+      "java/org/apache/tomcat/websocket/WsFrameBase.java": "267-270"
+    },
+    "introducing_lines": {}
+  },
+  {
+    "cve": "CVE-2013-4152",
+    "cwe": "CWE-264",
+    "repository": "https://github.com/spring-projects/spring-framework",
+    "fixing": [
+      "7576274874deeccb6da6b09a8d5bd62e8b5538b7"
+    ],
+    "introducing": "ed3823b045fd19cdb801609eb034c93dd4d75c3f",
+    "intro_stats": {
+      "ed3823b045fd19cdb801609eb034c93dd4d75c3f": {
+        "add": 1213,
+        "del": 99
+      }
+    },
+    "fixing_stats": {
+      "7576274874deeccb6da6b09a8d5bd62e8b5538b7": {
+        "add": 3,
+        "del": 1
+      }
+    },
+    "days_between": 349,
+    "fixing_lines": {},
+    "introducing_lines": {}
+  },
+  {
+    "cve": "CVE-2013-7315",
+    "cwe": "CWE-264",
+    "repository": "https://github.com/spring-projects/spring-framework",
+    "fixing": [
+      "7576274874deeccb6da6b09a8d5bd62e8b5538b7"
+    ],
+    "introducing": "ed3823b045fd19cdb801609eb034c93dd4d75c3f",
+    "intro_stats": {
+      "ed3823b045fd19cdb801609eb034c93dd4d75c3f": {
+        "add": 1213,
+        "del": 99
+      }
+    },
+    "fixing_stats": {
+      "7576274874deeccb6da6b09a8d5bd62e8b5538b7": {
+        "add": 3,
+        "del": 1
+      }
+    },
+    "days_between": 349,
+    "fixing_lines": {
+      "spring-web/src/main/java/org/springframework/http/converter/xml/Jaxb2CollectionHttpMessageConverter.java": "229-231"
+    },
+    "introducing_lines": {
+      "spring-web/src/main/java/org/springframework/web/client/HttpMessageConverterExtractor.java": "225"
+    }
+  },
+  {
+    "cve": "CVE-2014-0054",
+    "cwe": "CWE-352",
+    "repository": "https://github.com/spring-projects/spring-framework",
+    "fixing": [
+      "1c5cab2a4069ec3239c531d741aeb07a434f521b",
+      "edba32b3093703d5e9ed42b5b8ec23ecc1998398"
+    ],
+    "introducing": "e664779f3e5e04b028efaab100332899c26bdc92",
+    "intro_stats": {
+      "e664779f3e5e04b028efaab100332899c26bdc92": {
+        "add": 372,
+        "del": 4
+      }
+    },
+    "fixing_stats": {
+      "1c5cab2a4069ec3239c531d741aeb07a434f521b": {
+        "add": 49,
+        "del": 3
+      },
+      "edba32b3093703d5e9ed42b5b8ec23ecc1998398": {
+        "add": 349,
+        "del": 26
+      }
+    },
+    "days_between": 1529,
+    "fixing_lines": {
+      "spring-oxm/src/main/java/org/springframework/oxm/support/AbstractMarshaller.java": "206-208"
+    },
+    "introducing_lines": {}
+  },
+  {
+    "cve": "CVE-2015-0201",
+    "cwe": "CWE-254",
+    "repository": "https://github.com/spring-projects/spring-framework",
+    "fixing": [
+      "d63cfc8eebc396be009e733a81ebb4c984811f6e"
+    ],
+    "introducing": "e82df99a22b7f511fc8e2c92a8a206e06d16bd62",
+    "intro_stats": {
+      "e82df99a22b7f511fc8e2c92a8a206e06d16bd62": {
+        "add": 3835,
+        "del": 13
+      }
+    },
+    "fixing_stats": {
+      "d63cfc8eebc396be009e733a81ebb4c984811f6e": {
+        "add": 86,
+        "del": 6
+      }
+    },
+    "days_between": 211,
+    "fixing_lines": {},
+    "introducing_lines": {}
+  },
+  {
+    "cve": "CVE-2018-11039",
+    "cwe": "NVD-CWE-noinfo",
+    "repository": "https://github.com/spring-projects/spring-framework",
+    "fixing": [
+      "dac97f1b7dac3e70ff603fb6fc9f205b95dd6b01",
+      "f2694a8ed93f1f63f87ce45d0bb638478b426acd"
+    ],
+    "introducing": [
+      "f7a45460cc8bdfeff54f5c9c7da1df96f5fb5fbf",
+      "e4be7131ca74c23275837684ce63d839469a0dda"
+    ],
+    "intro_stats": {
+      "f7a45460cc8bdfeff54f5c9c7da1df96f5fb5fbf": {
+        "add": 162,
+        "del": 0
+      },
+      "e4be7131ca74c23275837684ce63d839469a0dda": {
+        "add": 216,
+        "del": 0
+      }
+    },
+    "fixing_stats": {
+      "dac97f1b7dac3e70ff603fb6fc9f205b95dd6b01": {
+        "add": 21,
+        "del": 3
+      },
+      "f2694a8ed93f1f63f87ce45d0bb638478b426acd": {
+        "add": 38,
+        "del": 19
+      }
+    },
+    "days_between": 3502,
+    "fixing_lines": {
+      "spring-web/src/main/java/org/springframework/web/filter/reactive/HiddenHttpMethodFilter.java": "97-102"
+    },
+    "introducing_lines": {}
+  },
+  {
+    "cve": "CVE-2018-1275",
+    "cwe": "CWE-358",
+    "repository": "https://github.com/spring-projects/spring-framework",
+    "fixing": [
+      "1db7e02de3eb0c011ee6681f5a12eb9d166fea8",
+      "d3acf45ea4db51fa5c4cbd0bc0e7b6d9ef805e6"
+    ],
+    "introducing": "2eeb2e92359381328789585233e54c9bbd41e6dc",
+    "intro_stats": {
+      "2eeb2e92359381328789585233e54c9bbd41e6dc": {
+        "add": 5964,
+        "del": 90
+      }
+    },
+    "fixing_stats": {
+      "1db7e02de3eb0c011ee6681f5a12eb9d166fea8": {
+        "add": 284,
+        "del": 15
+      },
+      "d3acf45ea4db51fa5c4cbd0bc0e7b6d9ef805e6": {
+        "add": 284,
+        "del": 15
+      }
+    },
+    "days_between": 1341,
+    "fixing_lines": {
+      "spring-expression/src/main/java/org/springframework/expression/spel/ast/MethodReference.java": "242-249"
+    },
+    "introducing_lines": {
+      "122": "122"
+    }
+  },
+  {
+    "cve": "CVE-2020-5397",
+    "cwe": "CWE-352",
+    "repository": "https://github.com/spring-projects/spring-framework",
+    "fixing": [
+      "bc7d01048579430b4b2df668178809b63d3f1929"
+    ],
+    "introducing": "d27b5d0ab6e8b91a77e272ad57ae83c7d81d810b",
+    "intro_stats": {
+      "d27b5d0ab6e8b91a77e272ad57ae83c7d81d810b": {
+        "add": 278,
+        "del": 123
+      }
+    },
+    "fixing_stats": {
+      "bc7d01048579430b4b2df668178809b63d3f1929": {
+        "add": 74,
+        "del": 26
+      }
+    },
+    "days_between": 286,
+    "fixing_lines": {
+      "spring-web/src/main/java/org/springframework/web/cors/CorsUtils.java": "74",
+      "spring-web/src/main/java/org/springframework/web/cors/reactive/CorsUtils.java": "52-55"
+    },
+    "introducing_lines": {
+      "spring-web/src/main/java/org/springframework/web/cors/reactive/CorsUtils.java": "53"
+    }
+  },
+  {
+    "cve": "CVE-2013-0239",
+    "cwe": "",
+    "repository": "https://github.com/apache/cxf",
+    "fixing": [
+      "295a4e2f9eb3e7e0513980202949ccc424dee2d4"
+    ],
+    "introducing": [
+      "44def033ba61a666c0b86bd833a0014a18a4f5dc",
+      "a0b2f45c966b688edb63e5967ee19f462077ca17"
+    ],
+    "intro_stats": {
+      "44def033ba61a666c0b86bd833a0014a18a4f5dc": {
+        "add": 536,
+        "del": 4
+      },
+      "a0b2f45c966b688edb63e5967ee19f462077ca17": {
+        "add": 972,
+        "del": 37
+      }
+    },
+    "fixing_stats": {
+      "295a4e2f9eb3e7e0513980202949ccc424dee2d4": {
+        "add": 53,
+        "del": 4
+      }
+    },
+    "days_between": 1045,
+    "fixing_lines": {},
+    "introducing_lines": {}
+  },
+  {
+    "cve": "CVE-2014-0109",
+    "cwe": "CWE-399",
+    "repository": "https://github.com/apache/cxf",
+    "fixing": [
+      "f8ed98e684c1a67a77ae8726db05a04a4978a445"
+    ],
+    "introducing": "88a9451b92180609b7bb93d0314bc8384f0c24a4",
+    "intro_stats": {
+      "88a9451b92180609b7bb93d0314bc8384f0c24a4": {
+        "add": 589746,
+        "del": 0
+      }
+    },
+    "fixing_stats": {
+      "f8ed98e684c1a67a77ae8726db05a04a4978a445": {
+        "add": 15,
+        "del": 4
+      }
+    },
+    "days_between": 2127,
+    "fixing_lines": {
+      "core/src/main/java/org/apache/cxf/interceptor/StaxInInterceptor.java": "77-90"
+    },
+    "introducing_lines": {}
+  },
+  {
+    "cve": "CVE-2015-5253",
+    "cwe": "CWE-264",
+    "repository": "https://github.com/apache/cxf",
+    "fixing": [
+      "845eccb6484b43ba02875c71e824db23ae4f20c0"
+    ],
+    "introducing": "4224f1ff1c70027c9df680985d188b1857a0bad5",
+    "intro_stats": {
+      "4224f1ff1c70027c9df680985d188b1857a0bad5": {
+        "add": 68,
+        "del": 5
+      }
+    },
+    "fixing_stats": {
+      "845eccb6484b43ba02875c71e824db23ae4f20c0": {
+        "add": 226,
+        "del": 5
+      }
+    },
+    "days_between": 1168,
+    "fixing_lines": {},
+    "introducing_lines": {}
+  },
+  {
+    "cve": "CVE-2016-8739",
+    "cwe": "CWE-611",
+    "repository": "https://github.com/apache/cxf",
+    "fixing": [
+      "9deb2d179758d3da47ce3ea492c2606c0a6a8475",
+      "d9e2a6e7260ea12efa5355ffdfbf0b2415bccd14",
+      "8e4970d931ae72f92c54d170a844b37137b8fda6"
+    ],
+    "introducing": "88a9451b92180609b7bb93d0314bc8384f0c24a4",
+    "intro_stats": {
+      "88a9451b92180609b7bb93d0314bc8384f0c24a4": {
+        "add": 589746,
+        "del": 0
+      }
+    },
+    "fixing_stats": {
+      "9deb2d179758d3da47ce3ea492c2606c0a6a8475": {
+        "add": 41,
+        "del": 2
+      },
+      "d9e2a6e7260ea12efa5355ffdfbf0b2415bccd14": {
+        "add": 41,
+        "del": 2
+      },
+      "8e4970d931ae72f92c54d170a844b37137b8fda6": {
+        "add": 41,
+        "del": 2
+      }
+    },
+    "days_between": 3135,
+    "fixing_lines": {},
+    "introducing_lines": {}
+  },
+  {
+    "cve": "CVE-2017-3156",
+    "cwe": "NVD-CWE-noinfo",
+    "repository": "https://github.com/apache/cxf",
+    "fixing": [
+      "1338469f7d25cfcda75b547c68bed95bd97903ac"
+    ],
+    "introducing": [
+      "f591f53b81a277fdfaacbe84d2bd911565d89826",
+      "e03c1d9c28b0e7dd523b9b78649f8876994173bd",
+      "3dc932f502e3486d7de5825d097b4d7000d8ecbe"
+    ],
+    "intro_stats": {
+      "f591f53b81a277fdfaacbe84d2bd911565d89826": {
+        "add": 785,
+        "del": 46
+      },
+      "e03c1d9c28b0e7dd523b9b78649f8876994173bd": {
+        "add": 233,
+        "del": 74
+      },
+      "3dc932f502e3486d7de5825d097b4d7000d8ecbe": {
+        "add": 250,
+        "del": 85
+      }
+    },
+    "fixing_stats": {
+      "1338469f7d25cfcda75b547c68bed95bd97903ac": {
+        "add": 6,
+        "del": 6
+      }
+    },
+    "days_between": 1620,
+    "fixing_lines": {},
+    "introducing_lines": {}
+  },
+  {
+    "cve": "CVE-2018-8039",
+    "cwe": "CWE-755",
+    "repository": "https://github.com/apache/cxf",
+    "fixing": [
+      "fae6fabf9bd7647f5e9cb68897a7d72b545b741b",
+      "8ed6208f987ff72e4c4d2cf8a6b1ec9b27575d4b"
+    ],
+    "introducing": "b933e1921ab80c22a4faf8cb412bb46aa523f9b8",
+    "intro_stats": {
+      "b933e1921ab80c22a4faf8cb412bb46aa523f9b8": {
+        "add": 149,
+        "del": 27
+      }
+    },
+    "fixing_stats": {
+      "fae6fabf9bd7647f5e9cb68897a7d72b545b741b": {
+        "add": 285,
+        "del": 1
+      },
+      "8ed6208f987ff72e4c4d2cf8a6b1ec9b27575d4b": {
+        "add": 285,
+        "del": 1
+      }
+    },
+    "days_between": 3380,
+    "fixing_lines": {},
+    "introducing_lines": {}
+  },
+  {
+    "cve": "CVE-2010-1244",
+    "cwe": "CWE-352",
+    "repository": "https://github.com/apache/activemq",
+    "fixing": [
+      "1f464b9412e1b1c08d40c8ffac40edd52731da48"
+    ],
+    "introducing": "90b66ce627577642b6031486769b3bd4a878d348",
+    "intro_stats": {
+      "90b66ce627577642b6031486769b3bd4a878d348": {
+        "add": 8960,
+        "del": 0
+      }
+    },
+    "fixing_stats": {
+      "1f464b9412e1b1c08d40c8ffac40edd52731da48": {
+        "add": 82,
+        "del": 34
+      }
+    },
+    "days_between": 1399,
+    "fixing_lines": {
+      "activemq-web-console/src/main/java/org/apache/activemq/web/handler/BindingBeanNameUrlHandlerMapping.java": "50-62"
+    },
+    "introducing_lines": {}
+  },
+  {
+    "cve": "CVE-2012-6092",
+    "cwe": "CWE-79",
+    "repository": "https://github.com/apache/activemq",
+    "fixing": [
+      "51eb87a84be88d28383ea48f6e341ffe1203c5ba"
+    ],
+    "introducing": [
+      "e72f43f8e6f23a29112a6e85dc44d707eeb4e547",
+      "40a7d3b6ac35d2ecb34e85fc3403d2e48e33874e"
+    ],
+    "intro_stats": {
+      "e72f43f8e6f23a29112a6e85dc44d707eeb4e547": {
+        "add": 529,
+        "del": 0
+      },
+      "40a7d3b6ac35d2ecb34e85fc3403d2e48e33874e": {
+        "add": 194375,
+        "del": 0
+      }
+    },
+    "fixing_stats": {
+      "51eb87a84be88d28383ea48f6e341ffe1203c5ba": {
+        "add": 8,
+        "del": 3
+      }
+    },
+    "days_between": 2501,
+    "fixing_lines": {},
+    "introducing_lines": {}
+  },
+  {
+    "cve": "CVE-2013-1880",
+    "cwe": "CWE-79",
+    "repository": "https://github.com/apache/activemq",
+    "fixing": [
+      "fafd12dfd4f71336f8e32c090d40ed1445959b40"
+    ],
+    "introducing": "40a7d3b6ac35d2ecb34e85fc3403d2e48e33874e",
+    "intro_stats": {
+      "40a7d3b6ac35d2ecb34e85fc3403d2e48e33874e": {
+        "add": 194375,
+        "del": 0
+      }
+    },
+    "fixing_stats": {
+      "fafd12dfd4f71336f8e32c090d40ed1445959b40": {
+        "add": 1,
+        "del": 3
+      }
+    },
+    "days_between": 2655,
+    "fixing_lines": {},
+    "introducing_lines": {}
+  },
+  {
+    "cve": "CVE-2014-3576",
+    "cwe": "CWE-264",
+    "repository": "https://github.com/apache/activemq",
+    "fixing": [
+      "00921f22ff9a8792d7663ef8fadd4823402a6324"
+    ],
+    "introducing": "98cd515fff69a930164df0a4f03e69f720362522",
+    "intro_stats": {
+      "98cd515fff69a930164df0a4f03e69f720362522": {
+        "add": 10,
+        "del": 10
+      }
+    },
+    "fixing_stats": {
+      "00921f22ff9a8792d7663ef8fadd4823402a6324": {
+        "add": 0,
+        "del": 4
+      }
+    },
+    "days_between": 2605,
+    "fixing_lines": {},
+    "introducing_lines": {}
+  },
+  {
+    "cve": "CVE-2015-1830",
+    "cwe": "CWE-22",
+    "repository": "https://github.com/apache/activemq",
+    "fixing": [
+      "729c4731574ffffaf58ebefdbaeb3bd19ed1c7b7",
+      "9fd5cb7dfe0fcc431f99d5e14206e0090e72f36b"
+    ],
+    "introducing": "e6d20f3932b556377218ac2e353a2cc99d26d1ea",
+    "intro_stats": {
+      "e6d20f3932b556377218ac2e353a2cc99d26d1ea": {
+        "add": 555,
+        "del": 0
+      }
+    },
+    "fixing_stats": {
+      "729c4731574ffffaf58ebefdbaeb3bd19ed1c7b7": {
+        "add": 3,
+        "del": 1
+      },
+      "9fd5cb7dfe0fcc431f99d5e14206e0090e72f36b": {
+        "add": 6,
+        "del": 3
+      }
+    },
+    "days_between": 3037,
+    "fixing_lines": {},
+    "introducing_lines": {}
+  }
+]
