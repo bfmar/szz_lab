@@ -193,6 +193,40 @@ class TrajectoryTest(unittest.TestCase):
         calls = [{"tool_name": "Bash", "git_subcommands": ["reflog"]}]
         self.assertEqual(custom_classifier.classify_initial(calls), "history_first")
 
+    def test_recognizes_antigravity_tool_names_in_trajectory_metrics(self) -> None:
+        agy_calls = [
+            {"tool_name": "view_file", "tool_input": {"AbsolutePath": "/repo/App.java"}, "git_subcommands": []},
+            {"tool_name": "run_command", "git_subcommands": ["show"]},
+            {"tool_name": "grep_search", "git_subcommands": []},
+            {"tool_name": "find_by_name", "git_subcommands": []},
+        ]
+        self.assertEqual(classify_initial_strategy(agy_calls), "file_search_first")
+        df = build_trajectory_dataframe(
+            [{"source_dataset": "back_to_the_roots", "cve_id": "CVE-AGY", "tool_calls": agy_calls}]
+        )
+        row = df.iloc[0]
+        self.assertEqual(int(row["bash_calls"]), 1)
+        self.assertEqual(int(row["read_calls"]), 1)
+        self.assertEqual(int(row["grep_calls"]), 1)
+        self.assertEqual(int(row["glob_calls"]), 1)
+
+    def test_ignores_git_pointer_metadata_reads_when_classifying_strategy(self) -> None:
+        calls = [
+            {"tool_name": "run_command", "git_subcommands": ["show"]},
+            {
+                "tool_name": "read_file",
+                "tool_input": {"Path": "/tmp/worktrees/fix_12345678_abcd1234/.git"},
+                "git_subcommands": [],
+            },
+            {"tool_name": "run_command", "git_subcommands": ["blame"]},
+        ]
+        self.assertEqual(classify_initial_strategy(calls), "code_tracing_first")
+        df = build_trajectory_dataframe(
+            [{"source_dataset": "vszz_verified_oracle", "cve_id": "CVE-GIT", "tool_calls": calls}]
+        )
+        self.assertEqual(df.iloc[0]["initial_strategy"], "code_tracing_first")
+        self.assertEqual(int(df.iloc[0]["read_calls"]), 0)
+
 
 class ErrorAnalysisTest(unittest.TestCase):
     @staticmethod

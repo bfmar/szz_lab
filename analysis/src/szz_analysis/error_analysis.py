@@ -11,6 +11,7 @@ from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from functools import lru_cache
+import json
 from pathlib import Path
 import re
 import subprocess
@@ -99,6 +100,23 @@ def resolve_bare_clone_path(
             return bare_path
 
     if source_dataset and cve_id:
+        index_path = root / "worktree_index.json"
+        if index_path.is_file():
+            try:
+                index = json.loads(index_path.read_text(encoding="utf-8"))
+                if isinstance(index, dict):
+                    for item in index.values():
+                        if (
+                            isinstance(item, dict)
+                            and item.get("source_dataset") == source_dataset
+                            and item.get("cve_id") == cve_id
+                        ):
+                            wt_from_index = Path(str(item.get("worktree_path", "")))
+                            if wt_from_index.is_dir():
+                                return wt_from_index
+            except (OSError, json.JSONDecodeError):
+                pass
+
         wt_path = (
             root
             / "worktrees"

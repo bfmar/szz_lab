@@ -19,7 +19,13 @@ class ToolCallRecord(BaseModel):
     model_config = ConfigDict(frozen=True, extra="allow")
 
     tool_name: str = ""
+    tool_input: dict[str, Any] = Field(default_factory=dict)
     git_subcommands: tuple[str, ...] = ()
+
+    @field_validator("tool_input", mode="before")
+    @classmethod
+    def _coerce_tool_input(cls, value: Any) -> dict[str, Any]:
+        return dict(value) if isinstance(value, dict) else {}
 
     @field_validator("git_subcommands", mode="before")
     @classmethod

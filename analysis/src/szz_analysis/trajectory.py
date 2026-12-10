@@ -22,7 +22,22 @@ SearchStrategy = Literal[
 HISTORY_SUBCOMMANDS = frozenset({"log", "rev-list", "shortlog", "whatchanged"})
 BLAME_SUBCOMMANDS = frozenset({"blame", "annotate"})
 CODE_TRACING_SUBCOMMANDS = frozenset({"blame", "annotate", "diff", "show"})
-FILE_SEARCH_TOOLS = frozenset({"Read", "Grep", "Glob"})
+FILE_SEARCH_TOOLS = frozenset(
+    {
+        "Read",
+        "Grep",
+        "Glob",
+        "view_file",
+        "read_file",
+        "grep_search",
+        "find_by_name",
+        "list_dir",
+    }
+)
+SHELL_TOOLS = frozenset({"Bash", "run_command", "shell", "execute_command"})
+READ_TOOLS = frozenset({"Read", "view_file", "read_file"})
+GREP_TOOLS = frozenset({"Grep", "grep_search"})
+GLOB_TOOLS = frozenset({"Glob", "find_by_name", "list_dir"})
 
 
 class CommandTaxonomy(BaseModel):
@@ -35,6 +50,22 @@ class CommandTaxonomy(BaseModel):
     code_tracing_subcommands: frozenset[str] = CODE_TRACING_SUBCOMMANDS
     file_search_tools: frozenset[str] = FILE_SEARCH_TOOLS
     initial_inspection_subcommand: str = "show"
+
+
+_FILE_PATH_KEYS = ("Path", "file_path", "AbsolutePath", "path")
+
+
+def _is_git_metadata_read(tc: ToolCallRecord) -> bool:
+    """Return True if a read tool call only inspects the `.git` worktree pointer/metadata."""
+    if tc.tool_name not in READ_TOOLS:
+        return False
+    for key in _FILE_PATH_KEYS:
+        raw = tc.tool_input.get(key)
+        if isinstance(raw, str) and raw.strip():
+            normalized = raw.strip().replace("\\", "/").rstrip("/")
+            if normalized == ".git" or normalized.endswith("/.git") or "/.git/" in normalized:
+                return True
+    return False
 
 
 def _normalize_tool_calls(
@@ -90,6 +121,8 @@ class SearchStrategyClassifier:
                     return "code_tracing_first"
 
             if not tc.git_subcommands and tc.tool_name in tax.file_search_tools:
+                if _is_git_metadata_read(tc):
+                    continue
                 return "file_search_first"
 
         return "code_tracing_first" if seen_initial_show else "other"
@@ -140,6 +173,11 @@ def build_trajectory_dataframe(
         git_subs = _iter_git_subcommands(calls)
         sub_counts = Counter(git_subs)
         tool_counts = Counter(tc.tool_name for tc in calls)
+        source_read_calls = sum(
+            1
+            for tc in calls
+            if tc.tool_name in READ_TOOLS and not _is_git_metadata_read(tc)
+        )
         rows.append(
             {
                 "source_dataset": rec.get("source_dataset"),
@@ -154,10 +192,10 @@ def build_trajectory_dataframe(
                 "git_diff_calls": sub_counts["diff"],
                 "total_git_commands": len(git_subs),
                 "total_tool_calls": len(calls),
-                "bash_calls": tool_counts["Bash"],
-                "read_calls": tool_counts["Read"],
-                "grep_calls": tool_counts["Grep"],
-                "glob_calls": tool_counts["Glob"],
+                "bash_calls": sum(tool_counts[t] for t in SHELL_TOOLS),
+                "read_calls": source_read_calls,
+                "grep_calls": sum(tool_counts[t] for t in GREP_TOOLS),
+                "glob_calls": sum(tool_counts[t] for t in GLOB_TOOLS),
             }
         )
     return pd.DataFrame(rows)
