@@ -21,10 +21,19 @@ from szz_agent.experiments.runners.registry import (
     RunnerRegistry,
 )
 from szz_agent.experiments.store import JsonFileResultStore
+from szz_agent.git.naming import WorktreeNamingMode
 from szz_agent.git.pipeline import RepositoryPipeline
 
 _KNOWN_SUBCOMMANDS = frozenset(
-    {"prepare", "run", "list-datasets", "list-prompts", "-h", "--help"}
+    {
+        "prepare",
+        "run",
+        "list-datasets",
+        "list-prompts",
+        "list-runners",
+        "-h",
+        "--help",
+    }
 )
 
 
@@ -87,6 +96,17 @@ def _common_selection_options(
             default=CheckoutTarget.FIX_COMMIT.value,
             show_default=True,
             help="Commit target for each worktree checkout.",
+        ),
+        click.option(
+            "--worktree-naming",
+            "worktree_naming",
+            type=click.Choice(tuple(m.value for m in WorktreeNamingMode)),
+            default=WorktreeNamingMode.ANONYMIZED.value,
+            show_default=True,
+            help=(
+                "Worktree directory naming policy: 'anonymized' hides CVE/dataset "
+                "labels from the agent cwd; 'explicit' uses <dataset>/<cve_id>."
+            ),
         ),
         click.option(
             "--workers",
@@ -161,6 +181,7 @@ def build_cli(
         cves: tuple[str, ...],
         limit: int | None,
         target_value: str,
+        worktree_naming: str,
         workers: int,
         dataset_root: Path | None,
         repo_root: Path | None,
@@ -182,6 +203,7 @@ def build_cli(
         pipeline = RepositoryPipeline(
             repository_root=resolved_repo_root,
             checkout_target=CheckoutTarget(target_value),
+            worktree_naming=WorktreeNamingMode(worktree_naming),
         )
 
         if not as_json:
@@ -230,6 +252,20 @@ def build_cli(
         help="Model identifier passed to the runner (default: runner default).",
     )
     @click.option(
+        "--effort",
+        type=click.Choice(("none", "low", "medium", "high", "xhigh", "max")),
+        default=None,
+        help="Reasoning effort level passed to the runner when supported.",
+    )
+    @click.option(
+        "--timeout",
+        "timeout_seconds",
+        type=int,
+        default=600,
+        show_default=True,
+        help="Per-entry timeout in seconds for CLI-based runners (e.g., antigravity).",
+    )
+    @click.option(
         "--max-turns",
         type=int,
         default=30,
@@ -261,6 +297,7 @@ def build_cli(
         cves: tuple[str, ...],
         limit: int | None,
         target_value: str,
+        worktree_naming: str,
         workers: int,
         dataset_root: Path | None,
         repo_root: Path | None,
@@ -271,6 +308,8 @@ def build_cli(
         run_id: str | None,
         results_root: Path | None,
         model: str | None,
+        effort: str | None,
+        timeout_seconds: int,
         max_turns: int,
         max_budget_usd: float,
         concurrency: int,
@@ -294,6 +333,7 @@ def build_cli(
         pipeline = RepositoryPipeline(
             repository_root=resolved_repo_root,
             checkout_target=CheckoutTarget(target_value),
+            worktree_naming=WorktreeNamingMode(worktree_naming),
         )
 
         if not as_json:
@@ -307,6 +347,8 @@ def build_cli(
         runner = runner_registry.create(
             runner_name,
             model=model,
+            effort=effort,
+            timeout_seconds=timeout_seconds,
             max_turns=max_turns,
             max_budget_usd=max_budget_usd,
             prompt_version=prompt_version,
@@ -337,6 +379,12 @@ def build_cli(
         for strategy in DEFAULT_PROMPT_REGISTRY.list_strategies():
             desc = getattr(strategy, "description", "")
             click.echo(f"- {strategy.version}: {desc}")
+        return 0
+
+    @cli.command("list-runners", help="List all registered SZZ agent runner backends.")
+    def list_runners_cmd() -> int:
+        for name in runner_registry.names():
+            click.echo(f"- {name}")
         return 0
 
     return cli

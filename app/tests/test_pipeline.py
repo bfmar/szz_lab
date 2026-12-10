@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 import tempfile
 import unittest
@@ -15,7 +16,11 @@ from szz_agent.datasets import (
     VszzVerifiedOracleEntry,
 )
 from szz_agent.domain import CheckoutTarget, RepositoryUrlNormalizer, repo_clone_slug
-from szz_agent.git import RepositoryPipeline, RepositoryPipelineError
+from szz_agent.git import (
+    RepositoryPipeline,
+    RepositoryPipelineError,
+    WorktreeNamingMode,
+)
 
 
 def _create_sample_git_repo(repo_dir: Path) -> dict[str, str]:
@@ -250,6 +255,31 @@ class RepositoryPipelineIntegrationTest(unittest.TestCase):
         with Repo(ws.clone_path) as bare_repo:
             porcelain = bare_repo.git.worktree("list", "--porcelain")
         self.assertNotIn(str(ws.worktree_path.resolve()), porcelain)
+
+    def test_default_worktree_path_anonymizes_cve_and_writes_lookup_index(self) -> None:
+        entry = self._make_btr_entry(cve="CVE-2026-4444")
+        ws = self.pipeline.prepare_entry(entry)
+
+        # Default anonymized naming hides both CVE ID and dataset name from cwd,
+        # while keeping the fixing commit prefix as a traceable reference.
+        self.assertNotIn("CVE-2026-4444", str(ws.worktree_path))
+        self.assertNotIn("back_to_the_roots", str(ws.worktree_path))
+        self.assertTrue(ws.worktree_path.name.startswith(f"fix_{self.commits['fix'][:8]}_"))
+
+        self.assertTrue(self.pipeline.worktree_index_path.is_file())
+        index = json.loads(self.pipeline.worktree_index_path.read_text(encoding="utf-8"))
+        self.assertIn(ws.worktree_path.name, index)
+        self.assertEqual(index[ws.worktree_path.name]["cve_id"], "CVE-2026-4444")
+        self.assertEqual(index[ws.worktree_path.name]["source_dataset"], "back_to_the_roots")
+
+        # Explicit naming remains available when explicitly requested.
+        explicit_pipeline = RepositoryPipeline(
+            self.root / "explicit_repo",
+            worktree_naming=WorktreeNamingMode.EXPLICIT,
+        )
+        explicit_ws = explicit_pipeline.prepare_entry(entry)
+        self.assertEqual(explicit_ws.worktree_path.name, "CVE-2026-4444")
+        self.assertEqual(explicit_ws.worktree_path.parent.name, "back_to_the_roots")
 
 
 if __name__ == "__main__":

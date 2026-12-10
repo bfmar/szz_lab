@@ -21,6 +21,8 @@ from szz_agent.domain import (
     ToolCallEvent,
 )
 from szz_agent.experiments import (
+    AntigravityRunner,
+    AntigravityRunnerConfig,
     ClaudeCodeRunner,
     ClaudeRunnerConfig,
     DEFAULT_PROMPT_REGISTRY,
@@ -32,7 +34,14 @@ from szz_agent.experiments import (
     RunnerRegistry,
     build_szz_prompt,
 )
-from szz_agent.git import GitPythonClient, RepositoryPipeline, RepositoryPipelineError
+from szz_agent.git import (
+    AnonymizedWorktreeNaming,
+    ExplicitWorktreeNaming,
+    GitPythonClient,
+    RepositoryPipeline,
+    RepositoryPipelineError,
+    WorktreeNamingMode,
+)
 from szz_agent.ports import (
     AgentRunner,
     DatasetLoader,
@@ -46,6 +55,9 @@ from szz_agent.ports import (
 
 __all__ = [
     "AgentRunner",
+    "AnonymizedWorktreeNaming",
+    "AntigravityRunner",
+    "AntigravityRunnerConfig",
     "BackToTheRootsEntry",
     "BackToTheRootsLoader",
     "CheckoutTarget",
@@ -63,6 +75,7 @@ __all__ = [
     "ExperimentOrchestrator",
     "ExperimentPrediction",
     "ExperimentRunSummary",
+    "ExplicitWorktreeNaming",
     "GitClient",
     "GitPythonClient",
     "JinjaPromptStrategy",
@@ -81,5 +94,6 @@ __all__ = [
     "VszzVerifiedOracleEntry",
     "VszzVerifiedOracleLoader",
     "WorkspaceProvider",
+    "WorktreeNamingMode",
     "build_szz_prompt",
 ]

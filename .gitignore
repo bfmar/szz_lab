@@ -10,6 +10,7 @@ __pycache__/
 # Cloned repositories, worktrees & experiment results
 repository/clones/
 repository/worktrees/
+repository/worktree_index.json
 results/
 
 # OS / Editor

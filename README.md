@@ -44,21 +44,27 @@ szz_lab/
 uv sync --all-packages
 ```
 
-### 1. Listar datasets e templates de prompt registrados
+### 1. Listar datasets, prompts e runners registrados
 ```bash
 uv run szz-agent list-datasets
 uv run szz-agent list-prompts
+uv run szz-agent list-runners
 ```
 
 ### 2. Preparar clones bare e worktrees
+Por padrão, as worktrees são criadas com nomes anonimizados (`fix_<sha8>_<hash8>`) para evitar vazamento do `CVE-ID` e do nome do dataset no `cwd` do agente, com mapeamento reverso salvo em `repository/worktree_index.json` (use `--worktree-naming explicit` se quiser `<dataset>/<cve_id>`).
 ```bash
 uv run szz-agent prepare --limit 5
 ```
 
-### 3. Executar experimento com Claude Code (`claude-agent-sdk`)
-Requer autenticação ativa no host (ex.: `ANTHROPIC_API_KEY`).
+### 3. Executar experimento agêntico (`claude_code` ou `antigravity`)
+Com **Claude Code** (`claude-agent-sdk`, requer autenticação ativa no host, ex.: `ANTHROPIC_API_KEY`):
 ```bash
-uv run szz-agent run --dataset back_to_the_roots --cve CVE-2017-2617 --run-id pilot_01 --max-budget-usd 0.50
+uv run szz-agent run --runner claude_code --dataset back_to_the_roots --cve CVE-2017-2617 --run-id pilot_01 --max-budget-usd 0.50
+```
+Com **Antigravity CLI** (`agy` autenticado no host; liste modelos com `agy models`):
+```bash
+uv run szz-agent run --runner antigravity --model gemini-4-neon-high --dataset back_to_the_roots --cve CVE-2017-2617 --run-id pilot_agy_01
 ```
 
 ### 4. Analisar resultados (RQ1, RQ2 e RQ3)

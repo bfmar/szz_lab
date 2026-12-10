@@ -4,11 +4,13 @@ from __future__ import annotations
 
 from collections.abc import Callable, Iterable, Mapping
 from concurrent.futures import ThreadPoolExecutor
+import json
 import logging
 from pathlib import Path
 import shutil
 import threading
 import time
+from typing import Any
 
 from szz_agent.domain.models import (
     CheckoutTarget,
@@ -21,10 +23,14 @@ from szz_agent.domain.models import (
 from szz_agent.domain.urls import (
     DEFAULT_URL_NORMALIZER,
     RepositoryUrlNormalizer,
-    slugify_segment,
 )
 from szz_agent.git.client import GitPythonClient
 from szz_agent.git.locks import KeyedLockManager
+from szz_agent.git.naming import (
+    WorktreeNamingMode,
+    WorktreeNamingStrategy,
+    get_worktree_naming,
+)
 from szz_agent.git.resolution import (
     CommitResolutionError,
     CommitResolutionStrategy,
@@ -57,7 +63,8 @@ class RepositoryPipeline:
 
     Directory layout under `repository_root`:
         - `<repository_root>/clones/<repo_slug>.git`
-        - `<repository_root>/worktrees/<source_dataset>/<cve_id>`
+        - `<repository_root>/worktrees/<worktree_subpath>` (anonymized `fix_<sha8>_<hash8>` by default)
+        - `<repository_root>/worktree_index.json` (reverse lookup mapping worktrees back to CVE/dataset)
     """
 
     def __init__(
@@ -67,6 +74,8 @@ class RepositoryPipeline:
         checkout_target: CheckoutTarget = CheckoutTarget.FIX_COMMIT,
         fetch_if_missing: bool = True,
         clone_timeout_seconds: float = 300.0,
+        worktree_naming: WorktreeNamingMode
+        | WorktreeNamingStrategy = WorktreeNamingMode.ANONYMIZED,
         worktree_subpath_fn: Callable[[DatasetEntry], Path] | None = None,
         git_client: GitClient | None = None,
         url_normalizer: RepositoryUrlNormalizer | None = None,
@@ -76,9 +85,11 @@ class RepositoryPipeline:
         self.repository_root = Path(repository_root).resolve()
         self.clones_dir = self.repository_root / "clones"
         self.worktrees_dir = self.repository_root / "worktrees"
+        self.worktree_index_path = self.repository_root / "worktree_index.json"
         self.checkout_target = checkout_target
         self.fetch_if_missing = fetch_if_missing
         self.clone_timeout_seconds = clone_timeout_seconds
+        self._worktree_naming = get_worktree_naming(worktree_naming)
         self._worktree_subpath_fn = worktree_subpath_fn
         self._git: GitClient = git_client or GitPythonClient()
         self._urls = url_normalizer or DEFAULT_URL_NORMALIZER
@@ -88,6 +99,7 @@ class RepositoryPipeline:
             else resolution_strategies
         )
         self._repo_locks: KeyedLockManager[Path] = KeyedLockManager()
+        self._index_lock = threading.Lock()
 
     def clone_path_for(self, repository_url: str) -> Path:
         """Compute the bare clone path for a repository URL."""
@@ -97,11 +109,41 @@ class RepositoryPipeline:
         """Compute the isolated worktree path for a dataset entry."""
         if self._worktree_subpath_fn is not None:
             return self.worktrees_dir / self._worktree_subpath_fn(entry)
-        return (
-            self.worktrees_dir
-            / slugify_segment(entry.source_dataset)
-            / slugify_segment(entry.cve_id)
-        )
+        return self.worktrees_dir / self._worktree_naming.subpath_for(entry)
+
+    def _record_worktree_index(self, workspace: EntryWorkspace) -> None:
+        """Persist a local reverse-lookup entry in `repository/worktree_index.json`."""
+        try:
+            key = str(workspace.worktree_path.relative_to(self.worktrees_dir))
+        except ValueError:
+            key = workspace.worktree_path.name
+
+        record: dict[str, Any] = {
+            "source_dataset": workspace.entry.source_dataset,
+            "cve_id": workspace.entry.cve_id,
+            "project_name": workspace.entry.project_name,
+            "repository_url": workspace.repository_url,
+            "fixing_commits": list(workspace.entry.fixing_commits),
+            "resolved_commit": workspace.resolved_commit,
+            "worktree_path": str(workspace.worktree_path),
+        }
+        with self._index_lock:
+            index: dict[str, Any] = {}
+            if self.worktree_index_path.is_file():
+                try:
+                    loaded = json.loads(
+                        self.worktree_index_path.read_text(encoding="utf-8")
+                    )
+                    if isinstance(loaded, dict):
+                        index = loaded
+                except (OSError, json.JSONDecodeError):
+                    index = {}
+            index[key] = record
+            self.worktree_index_path.parent.mkdir(parents=True, exist_ok=True)
+            self.worktree_index_path.write_text(
+                json.dumps(index, indent=2, sort_keys=True),
+                encoding="utf-8",
+            )
 
     def ensure_bare_clone(self, repository_url: str) -> tuple[Path, bool]:
         """Ensure the bare repository exists locally; returns `(clone_path, cloned_now)`."""
@@ -256,7 +298,7 @@ class RepositoryPipeline:
             except Exception as exc:
                 raise RepositoryPipelineError(entry, "worktree", str(exc)) from exc
 
-        return EntryWorkspace(
+        workspace = EntryWorkspace(
             entry=entry,
             repository_url=repository_url,
             clone_path=clone_path,
@@ -267,6 +309,8 @@ class RepositoryPipeline:
             cloned_now=cloned_now,
             worktree_created_now=worktree_created_now,
         )
+        self._record_worktree_index(workspace)
+        return workspace
 
     def run(
         self,
