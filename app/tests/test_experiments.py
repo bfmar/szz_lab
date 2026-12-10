@@ -3,7 +3,8 @@
 from __future__ import annotations
 
 import asyncio
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Mapping, Sequence
+import json
 from pathlib import Path
 import tempfile
 import unittest
@@ -14,6 +15,8 @@ from git import Repo
 from szz_agent.datasets import BackToTheRootsEntry
 from szz_agent.domain import ExperimentPrediction, SzzStructuredOutput
 from szz_agent.experiments import (
+    AntigravityRunner,
+    AntigravityRunnerConfig,
     ClaudeCodeRunner,
     ClaudeRunnerConfig,
     DEFAULT_PROMPT_REGISTRY,
@@ -24,6 +27,7 @@ from szz_agent.experiments import (
     PromptRegistry,
     SZZ_OUTPUT_SCHEMA,
     build_szz_prompt,
+    build_tool_call_event,
     extract_git_subcommands,
 )
 from szz_agent.git import RepositoryPipeline
@@ -58,6 +62,15 @@ class GitSubcommandExtractionTest(unittest.TestCase):
         )
         self.assertEqual(extract_git_subcommands("ls -la"), ())
 
+    def test_extracts_git_subcommands_from_antigravity_run_command(self) -> None:
+        event = build_tool_call_event(
+            step_index=0,
+            tool_use_id="agy_step_2",
+            tool_name="run_command",
+            tool_input={"CommandLine": "git show abc123 && git blame src/App.java"},
+        )
+        self.assertEqual(event.git_subcommands, ("show", "blame"))
+
 
 class PromptAndRegistryTest(unittest.TestCase):
     def test_pydantic_generates_strict_json_schema(self) -> None:
@@ -69,6 +82,15 @@ class PromptAndRegistryTest(unittest.TestCase):
     def test_default_registries_contain_builtin_implementations(self) -> None:
         self.assertIn("v1-hash-only", DEFAULT_PROMPT_REGISTRY.versions())
         self.assertIn("claude_code", DEFAULT_RUNNER_REGISTRY.names())
+        self.assertIn("antigravity", DEFAULT_RUNNER_REGISTRY.names())
+        agy_runner = DEFAULT_RUNNER_REGISTRY.create(
+            "antigravity",
+            model="gemini-4-neon-high",
+            effort="high",
+            timeout_seconds=120,
+        )
+        self.assertIsInstance(agy_runner, AntigravityRunner)
+        self.assertEqual(agy_runner.method_name, "antigravity")
 
     def test_custom_jinja_prompt_strategy_registration(self) -> None:
         registry = PromptRegistry()
@@ -240,6 +262,207 @@ class ClaudeCodeRunnerAndOrchestratorTest(unittest.TestCase):
         third = orchestrator.run([self.entry], run_id="pilot_01", skip_existing=False)
         self.assertEqual(calls, 2)
         self.assertEqual(len(third.predictions), 1)
+
+
+class AntigravityRunnerTest(unittest.TestCase):
+    def setUp(self) -> None:
+        self._tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self._tmp.name)
+        self.origin = self.root / "origin" / "service"
+        self.intro_sha, self.fix_sha = _init_local_repo(self.origin)
+        self.pipeline = RepositoryPipeline(self.root / "repository")
+        self.entry = BackToTheRootsEntry(
+            cve="CVE-2026-8888",
+            cwe="CWE-79",
+            repository=self.origin.as_uri(),
+            fixing=(self.fix_sha,),
+            introducing=self.intro_sha,
+        )
+
+    def tearDown(self) -> None:
+        self._tmp.cleanup()
+
+    def test_build_command_enforces_sandbox_schema_and_deny_permissions(self) -> None:
+        runner = AntigravityRunner(
+            AntigravityRunnerConfig(
+                model="gemini-4-neon-high",
+                effort="high",
+                timeout_seconds=300,
+            )
+        )
+        cmd = runner.build_command("test prompt")
+        self.assertEqual(cmd[0], "agy")
+        self.assertIn("--print", cmd)
+        self.assertIn("--output-format", cmd)
+        self.assertIn("stream-json", cmd)
+        self.assertIn("--json-schema", cmd)
+        self.assertIn("--sandbox", cmd)
+        self.assertIn("--dangerously-skip-permissions", cmd)
+        self.assertIn("--disable-slash-commands", cmd)
+        self.assertIn("--model", cmd)
+        self.assertIn("gemini-4-neon-high", cmd)
+        self.assertIn("--effort", cmd)
+        self.assertIn("high", cmd)
+        self.assertIn("--print-timeout", cmd)
+        self.assertIn("300s", cmd)
+        self.assertIn("--settings", cmd)
+        settings_json = json.loads(cmd[cmd.index("--settings") + 1])
+        self.assertIn("write_file(*)", settings_json["permissions"]["deny"])
+        self.assertIn("read_url(*)", settings_json["permissions"]["deny"])
+
+    def test_runner_parses_stream_json_dedupes_steps_and_resolves_short_sha(self) -> None:
+        ws = self.pipeline.prepare_entry(self.entry)
+        captured: dict[str, object] = {}
+
+        async def fake_stream(
+            cmd: Sequence[str],
+            cwd: Path,
+            env: Mapping[str, str] | None,
+        ) -> AsyncIterator[str]:
+            captured["cmd"] = list(cmd)
+            captured["cwd"] = cwd
+            events = [
+                {
+                    "event": "init",
+                    "conversation_id": "conv-123",
+                    "init": {"model": "gemini-4-neon-high", "cwd": str(cwd)},
+                },
+                {
+                    "event": "step_update",
+                    "step_update": {
+                        "step_index": 1,
+                        "state": "DONE",
+                        "step_type": "agent_response",
+                    },
+                },
+                {
+                    "event": "step_update",
+                    "step_update": {
+                        "step_index": 2,
+                        "state": "ACTIVE",
+                        "step_type": "tool",
+                        "tool_name": "run_command",
+                        "tool_info": {
+                            "name": "run_command",
+                            "parameters": {"CommandLine": f"git show {self.fix_sha}"},
+                        },
+                    },
+                },
+                {
+                    "event": "step_update",
+                    "step_update": {
+                        "step_index": 2,
+                        "state": "DONE",
+                        "step_type": "tool",
+                        "tool_name": "run_command",
+                        "tool_info": {
+                            "name": "run_command",
+                            "parameters": {"CommandLine": f"git show {self.fix_sha}"},
+                            "output": "diff ...",
+                        },
+                    },
+                },
+                {
+                    "event": "step_update",
+                    "step_update": {
+                        "step_index": 3,
+                        "state": "DONE",
+                        "step_type": "tool",
+                        "tool_name": "run_command",
+                        "tool_info": {
+                            "name": "run_command",
+                            "parameters": {"CommandLine": "git log --oneline -n 5"},
+                        },
+                    },
+                },
+                {
+                    "event": "step_update",
+                    "step_update": {
+                        "step_index": 4,
+                        "state": "DONE",
+                        "step_type": "agent_response",
+                        "text_delta": "done",
+                    },
+                },
+                {
+                    "event": "result",
+                    "result": {
+                        "conversation_id": "conv-123",
+                        "status": "SUCCESS",
+                        "duration_seconds": 3.5,
+                        "num_turns": 1,
+                        "structured_output": {
+                            "inducing_commits": [self.intro_sha[:10]],
+                            "reasoning": "Identified via git show and git log.",
+                        },
+                        "usage": {"input_tokens": 5000, "output_tokens": 200},
+                    },
+                },
+            ]
+            for ev in events:
+                yield json.dumps(ev)
+
+        runner = AntigravityRunner(
+            AntigravityRunnerConfig(model="gemini-4-neon-high"),
+            stream_fn=fake_stream,
+        )
+        pred = asyncio.run(runner.run(ws, run_id="agy_run"))
+
+        self.assertEqual(captured["cwd"], ws.worktree_path)
+        self.assertEqual(pred.method_name, "antigravity")
+        self.assertEqual(pred.model, "gemini-4-neon-high")
+        self.assertEqual(pred.session_id, "conv-123")
+        self.assertEqual(pred.status, "success")
+        self.assertEqual(pred.outcome_label, "HIT")
+        self.assertEqual(pred.predicted_commits, (self.intro_sha,))
+        self.assertEqual(pred.predicted_commits_raw, (self.intro_sha[:10],))
+        self.assertEqual(pred.duration_ms, 3500)
+        self.assertEqual(pred.num_turns, 2)
+        self.assertEqual(pred.usage["input_tokens"], 5000)
+        # ACTIVE + DONE for step_index 2 must be deduplicated into a single tool call.
+        self.assertEqual(len(pred.tool_calls), 2)
+        self.assertEqual(pred.tool_calls[0].git_subcommands, ("show",))
+        self.assertEqual(pred.tool_calls[1].git_subcommands, ("log",))
+
+    def test_runner_handles_canceled_result_and_subprocess_errors(self) -> None:
+        ws = self.pipeline.prepare_entry(self.entry)
+
+        async def canceled_stream(
+            cmd: Sequence[str],
+            cwd: Path,
+            env: Mapping[str, str] | None,
+        ) -> AsyncIterator[str]:
+            yield json.dumps(
+                {
+                    "event": "result",
+                    "result": {
+                        "conversation_id": "conv-err",
+                        "status": "CANCELED",
+                        "error": "Timed out",
+                    },
+                }
+            )
+
+        runner = AntigravityRunner(stream_fn=canceled_stream)
+        pred = asyncio.run(runner.run(ws, run_id="agy_err"))
+        self.assertEqual(pred.status, "error")
+        self.assertEqual(pred.result_subtype, "canceled")
+        self.assertIn("Timed out", pred.error or "")
+
+        async def crashing_stream(
+            cmd: Sequence[str],
+            cwd: Path,
+            env: Mapping[str, str] | None,
+        ) -> AsyncIterator[str]:
+            if False:
+                yield ""
+            raise RuntimeError("agy binary not found")
+
+        pred2 = asyncio.run(
+            AntigravityRunner(stream_fn=crashing_stream).run(ws, run_id="agy_crash")
+        )
+        self.assertEqual(pred2.status, "error")
+        self.assertIn("agy binary not found", pred2.error or "")
 
 
 if __name__ == "__main__":

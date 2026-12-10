@@ -38,16 +38,19 @@ def _init_local_repo(repo_dir: Path) -> tuple[str, str]:
 
 
 class MainCliTest(unittest.TestCase):
-    def test_list_subcommands_expose_registered_datasets_and_prompts(self) -> None:
+    def test_list_subcommands_expose_registered_datasets_prompts_and_runners(self) -> None:
         out = io.StringIO()
         with contextlib.redirect_stdout(out):
             self.assertEqual(cli_main(["list-datasets"]), 0)
             self.assertEqual(cli_main(["list-prompts"]), 0)
+            self.assertEqual(cli_main(["list-runners"]), 0)
 
         rendered = out.getvalue()
         self.assertIn("back_to_the_roots", rendered)
         self.assertIn("vszz", rendered)
         self.assertIn("v1-hash-only", rendered)
+        self.assertIn("claude_code", rendered)
+        self.assertIn("antigravity", rendered)
 
     def test_cli_loads_dataset_clones_repo_and_runs_experiment(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

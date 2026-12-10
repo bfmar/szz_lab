@@ -11,9 +11,12 @@ from szz_agent.experiments.prompts import (
     build_szz_prompt,
 )
 from szz_agent.experiments.runners import (
+    AntigravityRunner,
+    AntigravityRunnerConfig,
     ClaudeCodeRunner,
     ClaudeRunnerConfig,
     DEFAULT_ALLOWED_TOOLS,
+    DEFAULT_ANTIGRAVITY_DENY_PERMISSIONS,
     DEFAULT_DISALLOWED_TOOLS,
     DEFAULT_RUNNER_REGISTRY,
     RunnerRegistry,
@@ -27,9 +30,12 @@ from szz_agent.experiments.shell_parser import (
 from szz_agent.experiments.store import JsonFileResultStore
 
 __all__ = [
+    "AntigravityRunner",
+    "AntigravityRunnerConfig",
     "ClaudeCodeRunner",
     "ClaudeRunnerConfig",
     "DEFAULT_ALLOWED_TOOLS",
+    "DEFAULT_ANTIGRAVITY_DENY_PERMISSIONS",
     "DEFAULT_DISALLOWED_TOOLS",
     "DEFAULT_PROMPT_REGISTRY",
     "DEFAULT_RUNNER_REGISTRY",

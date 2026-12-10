@@ -5,7 +5,6 @@ from __future__ import annotations
 from collections.abc import AsyncIterator, Callable
 from dataclasses import dataclass
 import logging
-import re
 import time
 from typing import Any, Literal
 
@@ -17,16 +16,16 @@ from claude_agent_sdk import (
     ToolUseBlock,
     query,
 )
-from pydantic import BaseModel, ConfigDict, Field, ValidationError
+from pydantic import BaseModel, ConfigDict, Field
 
 from szz_agent.domain.models import EntryWorkspace
-from szz_agent.domain.prediction import (
-    ExperimentPrediction,
-    SzzStructuredOutput,
-    ToolCallEvent,
-)
-from szz_agent.domain.types import dedupe_preserve_order
+from szz_agent.domain.prediction import ExperimentPrediction, ToolCallEvent
 from szz_agent.experiments.prompts import DEFAULT_PROMPT_REGISTRY, PROMPT_VERSION
+from szz_agent.experiments.runners.common import (
+    extract_structured_payload,
+    log_prediction_outcome,
+    normalize_predicted_commits,
+)
 from szz_agent.experiments.shell_parser import (
     build_tool_call_event,
     summarize_tool_call,
@@ -50,7 +49,6 @@ DEFAULT_DISALLOWED_TOOLS: tuple[str, ...] = (
 
 QueryFn = Callable[..., AsyncIterator[Any]]
 
-_HEX_SHA_RE = re.compile(r"\b[0-9a-fA-F]{7,40}\b")
 logger = logging.getLogger(__name__)
 
 
@@ -81,66 +79,6 @@ class _StreamTrace:
     observed_model: str | None
     result_message: ResultMessage | None = None
     error_message: str | None = None
-
-
-def _extract_structured_payload(
-    result_message: ResultMessage | None,
-    fallback_texts: list[str],
-) -> tuple[tuple[str, ...], str]:
-    """Validate and extract `(raw_commits, reasoning)` via `SzzStructuredOutput`."""
-    if result_message is not None and result_message.structured_output is not None:
-        try:
-            parsed = SzzStructuredOutput.model_validate(
-                result_message.structured_output
-            )
-            return (
-                dedupe_preserve_order(parsed.inducing_commits),
-                parsed.reasoning.strip(),
-            )
-        except ValidationError:
-            pass
-
-    candidates: list[str] = []
-    if result_message is not None and isinstance(result_message.result, str):
-        candidates.append(result_message.result)
-    candidates.extend(reversed(fallback_texts))
-
-    for text in candidates:
-        cleaned = text.strip()
-        if not cleaned:
-            continue
-        try:
-            parsed = SzzStructuredOutput.model_validate_json(cleaned)
-            return (
-                dedupe_preserve_order(parsed.inducing_commits),
-                parsed.reasoning.strip(),
-            )
-        except ValidationError:
-            continue
-
-    return (), ""
-
-
-def _normalize_predicted_commits(
-    workspace: EntryWorkspace,
-    raw_commits: tuple[str, ...],
-    git_client: GitClient,
-) -> tuple[str, ...]:
-    """Resolve abbreviated commit SHAs against the worktree repo when possible."""
-    if not raw_commits:
-        return ()
-
-    resolved: list[str] = []
-    for raw in raw_commits:
-        candidate = raw.strip()
-        if not candidate:
-            continue
-        match = _HEX_SHA_RE.search(candidate)
-        token = match.group(0) if match else candidate
-        full_sha = git_client.resolve_commit(workspace.worktree_path, token)
-        resolved.append(full_sha if full_sha is not None else token.lower())
-
-    return dedupe_preserve_order(resolved)
 
 
 class ClaudeCodeRunner(AgentRunner):
@@ -244,16 +182,22 @@ class ClaudeCodeRunner(AgentRunner):
         trace: _StreamTrace,
         elapsed_ms: int,
     ) -> ExperimentPrediction:
-        raw_commits, reasoning = _extract_structured_payload(
-            trace.result_message, trace.fallback_texts
+        result_msg = trace.result_message
+        fallback_candidates: list[str] = []
+        if result_msg is not None and isinstance(result_msg.result, str):
+            fallback_candidates.append(result_msg.result)
+        fallback_candidates.extend(reversed(trace.fallback_texts))
+
+        raw_commits, reasoning = extract_structured_payload(
+            result_msg.structured_output if result_msg is not None else None,
+            fallback_candidates,
         )
-        normalized_commits = _normalize_predicted_commits(
+        normalized_commits = normalize_predicted_commits(
             workspace, raw_commits, self._git
         )
 
         error_msg = trace.error_message
         is_error = error_msg is not None
-        result_msg = trace.result_message
 
         result_subtype: str | None = None
         session_id: str | None = None
@@ -340,20 +284,5 @@ class ClaudeCodeRunner(AgentRunner):
             trace=trace,
             elapsed_ms=elapsed_ms,
         )
-
-        cost_str = (
-            f"${prediction.total_cost_usd:.4f}"
-            if prediction.total_cost_usd is not None
-            else "n/a"
-        )
-        logger.info(
-            "[%s] Finished (%s): predicted=%s | turns=%d tools=%d cost=%s time=%.1fs",
-            workspace.entry.cve_id,
-            prediction.outcome_label,
-            [c[:10] for c in prediction.predicted_commits],
-            prediction.num_turns,
-            len(prediction.tool_calls),
-            cost_str,
-            prediction.duration_ms / 1000.0,
-        )
+        log_prediction_outcome(logger, workspace, prediction)
         return prediction
