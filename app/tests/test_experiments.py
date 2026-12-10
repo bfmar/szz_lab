@@ -80,7 +80,15 @@ class PromptAndRegistryTest(unittest.TestCase):
         self.assertFalse(SZZ_OUTPUT_SCHEMA.get("additionalProperties", True))
 
     def test_default_registries_contain_builtin_implementations(self) -> None:
-        self.assertIn("v1-hash-only", DEFAULT_PROMPT_REGISTRY.versions())
+        self.assertEqual(
+            DEFAULT_PROMPT_REGISTRY.versions(),
+            (
+                "v1-hash-only",
+                "v2-boundary-verified",
+                "v3-blame-first",
+                "v3-history-first",
+            ),
+        )
         self.assertIn("claude_code", DEFAULT_RUNNER_REGISTRY.names())
         self.assertIn("antigravity", DEFAULT_RUNNER_REGISTRY.names())
         agy_runner = DEFAULT_RUNNER_REGISTRY.create(
@@ -124,11 +132,15 @@ class ClaudeCodeRunnerAndOrchestratorTest(unittest.TestCase):
 
     def test_prompt_passes_only_fixing_hash_without_cve_or_ground_truth(self) -> None:
         ws = self.pipeline.prepare_entry(self.entry)
-        prompt = build_szz_prompt(ws)
-        self.assertIn(self.fix_sha, prompt)
-        self.assertNotIn("CVE-2026-7777", prompt)
-        self.assertNotIn("CWE-22", prompt)
-        self.assertNotIn(self.intro_sha, prompt)
+        for version in DEFAULT_PROMPT_REGISTRY.versions():
+            prompt = build_szz_prompt(ws, version=version)
+            self.assertIn(self.fix_sha, prompt)
+            self.assertNotIn("CVE-2026-7777", prompt)
+            self.assertNotIn("CWE-22", prompt)
+            self.assertNotIn(self.intro_sha, prompt)
+        self.assertIn("git rev-parse", build_szz_prompt(ws, version="v2-boundary-verified"))
+        self.assertIn("git blame", build_szz_prompt(ws, version="v3-blame-first"))
+        self.assertIn("git log --follow", build_szz_prompt(ws, version="v3-history-first"))
 
     def test_runner_captures_options_tool_calls_cost_and_resolves_short_sha(self) -> None:
         ws = self.pipeline.prepare_entry(self.entry)
